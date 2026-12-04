@@ -3,6 +3,7 @@ body.neulbom-home { background: #f7f8f4; }
 body.neulbom-home.home-active { background: #f5f5ef; }
 .neulbom-home .home-container { justify-content: flex-start; height: auto; overflow: visible; padding: 28px 20px 120px; }
 .neulbom-home.home-active .home-container > .logo,
+.neulbom-home.home-active #mute-button,
 .neulbom-home.home-active #pointsDisplay { display: none; }
 .neulbom-home.home-active .home-container { max-width: 510px; padding: 20px 18px 64px; }
 .home-screen { color: #233e32; }
