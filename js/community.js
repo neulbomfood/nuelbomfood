@@ -647,6 +647,11 @@
       await refresh();
     },
     refresh,
+    openListedPost(id) {
+      const post = state.posts.find(item => item.id === id);
+      if (post) openPost(post);
+      else notify('이 글을 열 수 없어요. 커뮤니티 목록에서 다른 이야기를 둘러보세요.', 'info');
+    },
     prepareWrite() {
       if (state.view === 'activity') {
         state.activityTab = 'posts';
@@ -773,8 +778,7 @@
       history.replaceState({ page: 'habit-salon' }, '', '#habit-salon');
       window.initHabitSalon().then(() => {
         if (requestedActivity) openActivity();
-        const post = state.posts.find(item => item.id === requestedPost);
-        if (post) openPost(post);
+        if (requestedPost && location.hash === '#habit-salon') window.Community.openListedPost(requestedPost);
       });
     }
   });

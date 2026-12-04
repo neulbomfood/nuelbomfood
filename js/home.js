@@ -35,7 +35,6 @@
     window.setNicknameError('');
     dialog.showModal();
     document.body.classList.add('home-dialog-open');
-    sessionStorage.setItem('neulbomNicknamePromptSeen', 'true');
     input.focus();
   };
 
@@ -109,7 +108,4 @@
   });
   updateHomeVisibility();
   refreshNickname();
-  if (!localStorage.getItem('nickname') && !sessionStorage.getItem('neulbomNicknamePromptSeen')) {
-    openNickname();
-  }
 })();

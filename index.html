@@ -2354,7 +2354,7 @@
       font-size: 48px !important;
     }
   </style>
-  <link rel="stylesheet" href="css/home.css?v=20261124-share" />
+  <link rel="stylesheet" href="css/home.css?v=20261204-dashboard" />
   <link rel="stylesheet" href="css/coupon-requests.css?v=20261102-pending1" />
   <link rel="stylesheet" href="css/health-stories.css?v=20261106-feed1" />
   <link rel="stylesheet" href="css/community.css?v=20261117-polls1" />
@@ -2370,45 +2370,92 @@
   <div class="container home-container">
     <img src="assets/img/logo.png" alt="늘봄 로고" class="logo">
     <div id="main-section">
-      <div class="home-screen">
+      <div class="home-screen home-dashboard">
         <header class="home-header">
           <div class="home-account-row">
-            <h1 id="home-brand" class="home-brand" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 16C5 16 3 11 3 7c6 0 9 3 9 9ZM12 13c0-6 3-9 9-9 0 6-3 9-9 9Z"/></svg>늘봄</h1>
+            <h1 id="home-brand" class="home-brand" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 16C5 16 3 11 3 7c6 0 9 3 9 9ZM12 13c0-6 3-9 9-9 0 6-3 9-9 9Z"/></svg>늘봄 <span>건강퀴즈</span></h1>
             <button id="home-nickname-open" class="home-nickname-open" type="button">닉네임 등록</button>
             <span id="home-greeting" class="home-greeting" hidden></span>
           </div>
-          <p class="home-tagline">나를 위한 작은 습관의 변화</p>
         </header>
-        <section class="home-benefits" aria-label="포인트와 공유 혜택">
-          <div class="home-points-row">
-            <div class="home-points-stack">
-              <span class="home-points-label">나의 습관 포인트</span>
-              <span class="home-balance"><strong id="points">0</strong> P</span>
+        <section class="home-wallet" aria-labelledby="wallet-title">
+          <div class="wallet-ticket" aria-hidden="true"><i></i><span>%</span></div>
+          <h2 id="wallet-title">내 습관 포인트</h2>
+          <div class="wallet-balance"><strong id="points">0</strong><span>P</span><small id="home-attendance" role="status"></small></div>
+          <p id="home-conversion-rule">5,000P부터 늘봄몰 할인쿠폰으로</p>
+          <div class="wallet-meter">
+            <progress id="home-progress" max="5000" value="0" aria-label="할인쿠폰까지 모은 포인트"></progress>
+            <div class="wallet-status"><span id="home-progress-label">쿠폰까지 5,000P 남았어요</span>
+              <button id="exchange-button" data-home-exchange type="button" disabled aria-describedby="home-conversion-rule" onclick="requestExchange()">쿠폰 신청 <span aria-hidden="true">›</span></button>
             </div>
-            <button id="exchange-button" data-home-exchange type="button" disabled
-                    aria-describedby="home-conversion-rule" onclick="requestExchange()">
-              늘봄몰 할인쿠폰<br>신청하기
-            </button>
           </div>
-          <p id="home-conversion-rule" class="home-conversion-rule">5,000P부터 보유 포인트 전액으로 신청할 수 있어요.<br>신청 내용을 확인한 뒤 할인쿠폰을 지급해드려요.</p>
-          <button type="button" class="home-share" id="rewarded-kakao-share" hidden disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span>카톡 공유하고 <strong>500P</strong> 받기</span>
+        </section>
+        <section class="discover" aria-labelledby="discover-title">
+          <header class="discover-head"><h2 id="discover-title">오늘의 발견</h2><time id="discover-date"></time></header>
+          <div class="discover-tabs" role="tablist" aria-label="둘러볼 콘텐츠">
+            <button type="button" role="tab" id="tab-quiz" aria-selected="true" aria-controls="pick-quiz">건강퀴즈</button>
+            <button type="button" role="tab" id="tab-poll" aria-selected="false" aria-controls="pick-poll" tabindex="-1">건강 설문</button>
+            <button type="button" role="tab" id="tab-story" aria-selected="false" aria-controls="pick-story" tabindex="-1">읽을거리</button>
+          </div>
+          <article id="pick-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="discover-card">
+            <img src="assets/img/health-stories/ByEdZPjnMer.webp" alt="" decoding="async">
+            <div class="discover-copy">
+              <span class="discover-kind">오늘의 한 문제</span>
+              <h3 id="home-quiz-title">견과를 냉장 보관할 때 밀폐하는 이유는?</h3>
+              <a id="home-quiz-link" href="quiz.html?from=home">문제 풀기 <span aria-hidden="true">→</span></a>
+            </div>
+            <span class="discover-reward">정답 +15P</span>
+          </article>
+          <article id="pick-poll" role="tabpanel" aria-labelledby="tab-poll" class="discover-card" hidden>
+            <img src="assets/img/health-stories/BxMhr4HHBD7.webp" alt="" decoding="async">
+            <div class="discover-copy">
+              <span class="discover-kind">식탁 위의 질문</span>
+              <h3>아침을 먹어야 체중 관리에 도움이 될까?</h3>
+              <a id="home-featured-debate" href="#habit-salon/post/neulbom-debate-20261117-08">근거 읽고 투표하기 <span aria-hidden="true">→</span></a>
+            </div>
+            <span class="discover-reward">첫 투표 +30P</span>
+          </article>
+          <article id="pick-story" role="tabpanel" aria-labelledby="tab-story" class="discover-card" hidden>
+            <img src="assets/img/health-stories/B5Cz6sSHW7q.webp" alt="" decoding="async">
+            <div class="discover-copy">
+              <span class="discover-kind">늘봄의 레시피</span>
+              <h3>호두를 맛있게 즐기는 방법</h3>
+              <a class="home-feature-story" href="#health-story/post/B5Cz6sSHW7q">이야기 읽기 <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </section>
+        <section class="home-shortcuts">
+        <h2 id="home-menu-heading" class="home-menu-heading">바로가기</h2>
+        <nav class="home-menu-grid" aria-labelledby="home-menu-heading">
+          <a class="home-menu" href="quiz.html">
+            <span class="home-menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></svg></span>
+            <strong>건강 퀴즈</strong>
+          </a>
+          <button id="habit-salon-enter-btn" class="home-menu" type="button">
+            <span class="home-menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 4v2"/></svg></span>
+            <strong>커뮤니티</strong>
           </button>
-          <p id="kakao-share-status" class="home-conversion-rule" role="status" hidden></p>
+          <button id="health-story-enter-btn" class="home-menu" type="button">
+            <span class="home-menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg></span>
+            <strong>건강 이야기</strong>
+          </button>
+          <a class="home-menu" href="https://smartstore.naver.com/jinjjamall" target="_blank" rel="noopener noreferrer">
+            <span class="home-menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7ZM9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+            <strong>늘봄 쇼핑몰</strong>
+          </a>
+        </nav>
+        </section>
+        <section class="home-tools" aria-labelledby="home-tools-title">
+          <h2 id="home-tools-title">포인트 혜택</h2>
           <details id="home-points-guide" class="home-points-guide">
             <summary>
               <span class="home-points-guide-heading">
-                <strong>이렇게 포인트를 모아요</strong>
+                <strong>활동별 적립 기준</strong>
                 <span class="home-points-guide-toggle">
                   <span class="home-points-guide-expand">자세히</span>
                   <span class="home-points-guide-collapse">접기</span>
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
                 </span>
-              </span>
-              <span class="home-points-guide-preview">
-                <span>출석 <b>100P</b></span>
-                <span>퀴즈 정답 <b>15P</b></span>
-                <span>글쓰기 최대 <b>100P</b></span>
               </span>
             </summary>
             <div class="home-points-guide-content">
@@ -2429,6 +2476,7 @@
                   <dt>댓글 작성<small>댓글을 등록하면 적립</small></dt>
                   <dd>30P</dd>
                 </div>
+                <div><dt>건강 설문<small>안건마다 첫 투표 1회</small></dt><dd>30P</dd></div>
                 <div id="kakao-share-guide" hidden>
                   <dt>카카오톡 공유<small>채팅방마다 첫 전송이 확인되면 적립<br>같은 방 재전송 · 나와의 채팅 · 링크 복사 제외</small></dt>
                   <dd>500P</dd>
@@ -2438,64 +2486,27 @@
               <button type="button" class="home-copy-link" onclick="copyInstallLink()">앱 설치 링크 복사</button>
               <div class="home-points-guide-coupon">
                 <strong>5,000P = 5,000원 할인쿠폰</strong>
-                <p>늘봄에서 판매하는 상품에 사용할 수 있어요.</p>
+                <p>5,000P부터 보유 포인트 전액으로 신청할 수 있어요. 신청 내역을 확인한 뒤 늘봄몰에서 쓸 수 있는 할인쿠폰을 지급해요.</p>
               </div>
               <section class="coupon-requests" data-coupon-requests aria-label="쿠폰 신청서" hidden></section>
             </div>
           </details>
+          <button type="button" class="home-share" id="rewarded-kakao-share" hidden disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span>카톡 공유하고 <strong>500P</strong> 받기</span>
+          </button>
+          <p id="kakao-share-status" class="home-conversion-rule" role="status" hidden></p>
         </section>
-        <h2 id="home-menu-heading" class="home-menu-heading">오늘은 무엇을 해볼까요?</h2>
-        <nav class="home-menu-grid" aria-labelledby="home-menu-heading">
-          <button id="health-story-enter-btn" class="home-menu" type="button">
-            <span class="home-menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg></span>
-            <strong>건강 이야기</strong>
-            <span class="home-menu-description">건강 정보와<br>늘봄의 이야기</span>
-          </button>
-          <a class="home-menu" href="https://smartstore.naver.com/jinjjamall" target="_blank" rel="noopener noreferrer">
-            <span class="home-menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7ZM9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
-            <strong>늘봄 쇼핑몰</strong>
-            <span class="home-menu-description">나를 위한<br>제품 둘러보기</span>
-          </a>
-          <button id="habit-salon-enter-btn" class="home-menu" type="button">
-            <span class="home-menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 4v2"/></svg></span>
-            <strong>커뮤니티</strong>
-            <span class="home-menu-description">일상과 건강 습관<br>함께 나누기</span>
-          </button>
-          <a class="home-menu" href="quiz.html">
-            <span class="home-menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></svg></span>
-            <strong>건강 퀴즈</strong>
-            <span class="home-menu-description">문제를 풀며<br>건강 상식 배우기</span>
-          </a>
-        </nav>
         <aside id="install-banner" class="install-banner" hidden style="display:none" aria-label="늘봄 앱 설치 안내">
           <div class="install-banner-inner">
             <div class="install-banner-copy">
-              <strong>늘봄퀴즈가 마음에 드셨나요?</strong>
-              <p>홈 화면에서 바로 늘봄퀴즈를 시작할 수 있어요.</p>
+              <strong>늘봄 건강퀴즈 앱</strong>
+              <p>휴대폰 홈 화면에서 바로 열어보세요.</p>
             </div>
             <div class="install-banner-actions">
               <a id="app-install-link" href="https://play.google.com/store/apps/details?id=com.neulbom.neulbomquiz">앱 설치하기</a>
             </div>
           </div>
         </aside>
-        <div class="card-grid">
-          <div class="info-card">
-            <span class="emoji">✨</span>
-            <h3>작은 실천</h3>
-            <p>실천할수록 쌓이는 습관 포인트<br>오늘의 나를 위한 작은 투자</p>
-          </div>
-          <div class="info-card">
-            <span class="emoji">🌱</span>
-            <h3>건강한 루틴</h3>
-            <p>잠깐의 여유, 나를 챙기는 습관<br>하루 한 번쯤, 나를 위한 체크타임!</p>
-          </div>
-          <div class="info-card">
-            <span class="emoji">🎁</span>
-            <h3>나를 위한 선물</h3>
-            <p>건강 퀴즈로 알아보는 내 몸 사용 설명서<br>알면 지키게 되는 건강 상식!</p>
-          </div>
-        </div>
-        <p class="footer-quote">작은 습관이, 결국 가장 멀리 갑니다</p>
       </div>
     </div>
     <section id="health-story-section" class="home-screen health-stories" style="display:none;" aria-labelledby="health-story-title">
@@ -4337,8 +4348,13 @@
 
       // 습관살롱 진입 버튼 초기화 (원본 방식 복원)
       const enterBtn = document.getElementById('habit-salon-enter-btn');
+      const featuredDebate = document.getElementById('home-featured-debate');
       if (enterBtn) {
-        enterBtn.addEventListener('click', async function() {
+        const enterCommunity = async function(event) {
+          const featured = event.currentTarget === featuredDebate;
+          if (featured && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+          event.preventDefault();
+          const postId = featured ? featuredDebate.hash.split('/post/')[1] : null;
           try {
             // 원본 방식: 간단한 show/hide
             document.getElementById('main-section').style.display = 'none';
@@ -4351,11 +4367,14 @@
             // 이벤트 리스너 초기화를 여기서도 실행
             window.initializeEventListeners();
             await window.initHabitSalon();
+            if (postId && location.hash === '#habit-salon') window.Community.openListedPost(postId);
           } catch (error) {
             console.error('습관살롱 진입 오류:', error);
             window.showSalonToast('오류가 발생했습니다. 다시 시도해주세요.', 'error');
           }
-        });
+        };
+        enterBtn.addEventListener('click', enterCommunity);
+        featuredDebate.addEventListener('click', enterCommunity);
       }
 
       // 플로팅 글쓰기 버튼 이벤트 리스너 (모바일 최적화)
@@ -5575,12 +5594,14 @@
     console.log('✅ 늘봄 습관살롱 초기화 완료 - 뒤로가기 지원');
     console.log('✅ 이미지 업로드 기능 초기화 완료');
   </script>
-  <script src="script.js?v=20261124-verified-share" onerror="console.error('script.js 로드 실패')" onload="console.log('script.js 로드 성공')"></script>
+  <script src="script.js?v=20261204-home" onerror="console.error('script.js 로드 실패')" onload="console.log('script.js 로드 성공')"></script>
   <script src="js/health-stories-data.js?v=20261030-library1"></script>
   <script src="js/health-story-comments.js?v=20261106-feed1"></script>
   <script src="js/health-stories.js?v=20261106-feed1"></script>
-  <script src="js/home.js?v=20261030-stories1"></script>
+  <script src="js/home-quiz.js?v=20261204"></script>
+  <script src="js/home-dashboard.js?v=20261204"></script>
+  <script src="js/home.js?v=20261204-dashboard"></script>
   <script src="js/community-polls.js?v=20261117-polls1"></script>
-  <script src="js/community.js?v=20261117-polls1"></script>
+  <script src="js/community.js?v=20261204-discover"></script>
 </body>
 </html>

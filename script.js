@@ -330,6 +330,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const merged = [...allList, ...quiz1List, ...quiz2List, ...quiz3List];
       const uniqueQuestions = Array.from(new Map(merged.map(q => [q.question, q])).values());
       allQuestions = uniqueQuestions.sort(() => Math.random() - 0.5);
+      window.HomeQuiz?.openIn(allQuestions);
       questions = allQuestions;
       showLoading(false);
       showQuestion();
@@ -648,6 +649,11 @@ function goHome() {
 }
 
 function showToast(message, customClass) {
+  const homeAttendance = document.getElementById('home-attendance');
+  if (customClass === 'attendance' && homeAttendance && document.body.classList.contains('home-active')) {
+    homeAttendance.textContent = message.trim();
+    return;
+  }
   const toast = document.createElement('div');
   toast.className = 'toast-message' + (customClass ? ' ' + customClass : '');
   toast.textContent = message;
