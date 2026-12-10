@@ -485,6 +485,7 @@ async function handleAnswer(selected, question) {
     } catch (e) {}
   }
 
+  window.HomeQuiz?.answered?.(question.question);
   popupExplanation.textContent = question.explanation || '';
   popup.hidden = false;
   updatePoints();

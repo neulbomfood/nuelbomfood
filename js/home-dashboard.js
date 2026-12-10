@@ -51,17 +51,36 @@
   new MutationObserver(updateProgress).observe(balance, { childList: true, subtree: true, characterData: true });
   updateProgress();
 
+  const stories = window.HomeQuiz.mixedOrder(window.NEULBOM_HEALTH_STORIES || [], story => story.id);
+  const storyCard = home.querySelector('#pick-story');
+  const storyLink = storyCard.querySelector('a');
+  let midnightTimer;
   function updateToday() {
     const now = new Date();
     const date = home.querySelector('#discover-date');
     date.dateTime = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(now);
     date.textContent = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'Asia/Seoul' }).format(now);
-    const question = window.HomeQuiz.today();
-    home.querySelector('#home-quiz-title').textContent = question || '다음 건강퀴즈에 도전해 볼까요?';
-    home.querySelector('#home-quiz-link').href = question ? 'quiz.html?from=home' : 'quiz.html';
-    home.querySelector('#pick-quiz .discover-kind').textContent = question ? '오늘의 한 문제' : '건강퀴즈 이어 풀기';
+    const pick = window.HomeQuiz.today();
+    home.querySelector('#home-quiz-title').textContent = pick.title;
+    home.querySelector('#home-quiz-link').href = 'quiz.html?from=home&pick=' + pick.slot;
+    home.querySelector('#pick-quiz .discover-kind').textContent = '오늘의 한 문제 · ' + pick.label;
+    home.querySelector('#pick-quiz img').src = 'assets/img/health-stories/' + pick.cover + '.webp';
+    if (stories.length) {
+      const story = stories[window.HomeQuiz.day() % stories.length];
+      storyCard.querySelector('h3').textContent = story.title;
+      storyCard.querySelector('img').src = story.cover;
+      storyCard.querySelector('.discover-kind').textContent = '오늘의 건강 이야기';
+      storyLink.href = '#health-story/post/' + encodeURIComponent(story.id);
+      storyLink.querySelector('.discover-action-label').textContent = story.kind === 'reel' ? '영상 보기' : '이야기 읽기';
+    }
+    clearTimeout(midnightTimer);
+    const tomorrow = (window.HomeQuiz.day() + 1) * 86400000 - 9 * 3600000;
+    midnightTimer = setTimeout(updateToday, Math.max(1, tomorrow - Date.now()));
   }
   updateToday();
   window.addEventListener('pageshow', updateToday);
+  window.addEventListener('storage', event => {
+    if (event.key === 'neulbomHomeQuizCompletedSlot' || event.key === null) updateToday();
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updateToday(); });
 })();
