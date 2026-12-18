@@ -11,7 +11,7 @@
   const meter = el('#home-progress');
   const guide = el('#home-points-guide');
   const storyCard = el('#pick-story');
-  // Rotate published community polls without loading the whole community on each visit.
+  // Rotate featured surveys without fetching posts on the home screen.
   const polls = [
     ["neulbom-debate-20261117-01","종합비타민, 건강한 사람에게도 질병 예방 효과가 있을까?"],
     ["neulbom-debate-20261117-02","비타민 C 메가도스, 감기에 효과가 있을까?"],
@@ -53,7 +53,7 @@
     guide.querySelector('summary').focus({preventScroll:true});
     guide.scrollIntoView({block:'start',behavior:reduced.matches || home.classList.contains('calm') ? 'instant' : 'smooth'});
   });
-  el('#home-vote').addEventListener('click', () => el('#home-featured-debate').click());
+
   new MutationObserver(updateProgress).observe(balance, {childList:true, subtree:true, characterData:true});
 
   function updateToday() {
@@ -87,7 +87,7 @@
     el('.quiz-record').textContent = played ? '오늘 ' + format.format(record.daily) + '문제 풀었어요' +
       (Number.isSafeInteger(record.best) && record.best > 0 ? '  ·  최고 ' + format.format(record.best) + '연속 정답' : '') : '';
     const [pollId, headline] = polls[day % polls.length];
-    el('#home-featured-debate').href = '#habit-salon/post/' + pollId;
+    el('#home-featured-debate').href = '#health-survey/' + pollId;
     el('#pick-poll h3').textContent = headline;
     if (stories.length) {
       const story = stories[day % stories.length];

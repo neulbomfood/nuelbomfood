@@ -2358,7 +2358,7 @@
   <link rel="stylesheet" href="css/home.css?v=20261218-mall1" />
   <link rel="stylesheet" href="css/coupon-requests.css?v=20261102-pending1" />
   <link rel="stylesheet" href="css/health-stories.css?v=20261106-feed1" />
-  <link rel="stylesheet" href="css/community.css?v=20261117-polls1" />
+  <link rel="stylesheet" href="css/community.css?v=20261218-social1" />
 </head>
 <body class="neulbom-home home-active">
   
@@ -2441,7 +2441,7 @@
             <article id="pick-poll" class="discover-card mini-card">
               <div class="mini-copy"><span class="discover-kind">건강 설문</span><span class="reward-text">첫 투표 +30P</span>
                 <h3>아침을 먹어야 체중 관리에 도움이 될까?</h3>
-                <a id="home-featured-debate" href="#habit-salon/post/neulbom-debate-20261117-08">투표하기 <span aria-hidden="true">›</span></a>
+                <a id="home-featured-debate" href="#health-survey/neulbom-debate-20261117-08">투표하기 <span aria-hidden="true">›</span></a>
               </div>
               <img src="assets/img/home-poll.svg" alt="" width="104" height="104" decoding="async">
             </article>
@@ -2573,63 +2573,51 @@
 
     <!-- 늘봄 습관살롱 메인 섹션 (초기에는 숨김) -->
     <div id="habit-salon-main" style="display:none;">
-      <div class="community-shell">
-        <nav class="community-topbar" aria-label="커뮤니티 탐색">
-          <button type="button" id="habit-salon-main-back-btn" class="community-icon-button" aria-label="홈으로 돌아가기">‹</button>
-          <span>커뮤니티</span>
-          <button type="button" id="community-search-toggle" class="community-icon-button" aria-label="게시글 검색" aria-expanded="false" aria-controls="community-search-form"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
-        </nav>
-        <header class="community-hero">
-          <h1 tabindex="-1" id="community-title"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35V20"/><path d="M20 23C8 24 5 15 5 7c11 0 17 5 15 16Z"/><path d="M20 27c0-12 6-17 16-17 0 10-6 17-16 17Z"/></svg>늘봄 커뮤니티</h1>
-          <p>건강한 일상, 함께 만들어가요</p>
+      <div class="community-shell" id="community-main">
+        <header class="nb-header">
+          <button type="button" id="habit-salon-main-back-btn" aria-label="홈으로 돌아가기"></button>
+          <h1 id="community-title" tabindex="-1">커뮤니티</h1>
+          <button type="button" id="community-search-toggle" aria-label="게시글 검색" aria-expanded="false" aria-controls="community-search-form"></button>
+          <button type="button" id="community-notices" aria-label="알림"><span id="community-activity-badge" hidden></span></button>
+          <button type="button" id="community-activity-toggle" aria-label="내 활동 보기"></button>
         </header>
-        <div class="community-filters" role="group" aria-label="게시판 선택">
-          <button type="button" data-community-board="all" aria-pressed="true">전체글</button>
-          <button type="button" data-community-board="talk" aria-pressed="false">건강 수다</button>
-          <button type="button" data-community-board="question" aria-pressed="false">궁금해요</button>
-          <button type="button" data-community-board="practice" aria-pressed="false">함께 실천</button>
-        </div>
-        <aside id="community-question-invite" class="community-question-invite" aria-labelledby="community-question-invite-title" hidden>
-          <span class="community-question-icon" aria-hidden="true">🌱</span>
-          <div><h2 id="community-question-invite-title">늘봄에게 궁금한 점이 있나요?</h2><p>질문을 남겨주시면 운영자가 확인하고 답변해요.</p></div>
-        </aside>
         <form id="community-search-form" class="community-search" role="search" hidden>
-          <label class="community-sr-only" for="community-search-input">제목, 내용, 작성자 검색</label>
-          <input type="search" id="community-search-input" placeholder="궁금한 건강 이야기 찾아보기" autocomplete="off">
+          <input type="search" id="community-search-input" aria-label="제목, 내용, 작성자 검색" placeholder="제목, 내용, 작성자 검색" autocomplete="off">
         </form>
-        <details class="community-welcome">
-          <summary><span aria-hidden="true">⌁</span> 처음 오셨나요? 편하게 이야기 나눠요 <span class="community-chevron" aria-hidden="true">›</span></summary>
+        <div id="community-boards" class="nb-tabs" role="group" aria-label="게시판 선택"></div>
+        <section id="community-activity-panel" hidden>
+          <div id="community-profile"></div>
+          <div class="community-points">
+            <div>내 포인트 <strong><span id="habit-salon-my-point">0</span>P</strong><small>5,000P부터 신청할 수 있어요.</small></div>
+            <button type="button" id="community-exchange" disabled>할인쿠폰 신청</button>
+          </div>
+          <div class="nb-tabs" id="community-activity-tabs" role="group" aria-label="내 활동 보기"></div>
+          <p id="community-activity-status" role="status" hidden></p>
+        </section>
+        <section id="community-hot" hidden aria-label="지금 인기 있는 글"></section>
+        <div id="community-sort" role="group" aria-label="게시글 정렬">
+          <button type="button" data-sort="latest">최신글</button>
+          <button type="button" data-sort="popular">인기글</button>
+          <button type="button" data-sort="own">내가 쓴 글</button>
+          <button type="button" id="community-density" aria-label="간단히 보기"></button>
+        </div>
+        <p class="community-status" id="community-status" role="status" hidden></p>
+        <div id="community-feed" aria-busy="false"></div>
+        <details class="community-welcome" hidden>
+          <summary>커뮤니티 이용 안내</summary>
           <div>
-            <p>건강을 챙기며 겪는 일, 궁금한 점, 나를 위한 작은 실천을 나눠주세요. 잘된 날도, 쉬어간 날도 환영해요.</p>
-            <p>게시글 본문이 10~49자이면 30P, 50자 이상이면 100P가 적립돼요. 10자 미만도 적립 없이 등록할 수 있어요. 댓글은 기존처럼 30P가 적립되며, 사진은 선택이에요.</p>
             <p>개인의 경험과 건강 정보의 출처를 구분해서 나눠주세요.</p>
+            <p>글 본문 10~49자 30P, 50자 이상 100P가 적립돼요. 댓글은 게시글마다 처음 한 번 30P를 받아요.</p>
             <div class="community-existing-links">
               <button type="button" id="community-brand-link">늘봄 브랜드 이야기 ↗</button>
               <button type="button" id="community-questions-link">기존 오늘의 질문 모아보기 ↗</button>
             </div>
           </div>
         </details>
-        <div class="community-points">
-          <div><span>내 포인트</span> <strong><span id="habit-salon-my-point">0</span>P</strong><small>5,000P부터 보유 포인트 전액으로 신청할 수 있어요.<br>신청 내용을 확인한 뒤 할인쿠폰을 지급해드려요.</small></div>
-          <button type="button" id="community-exchange" disabled>할인쿠폰 신청</button>
-        </div>
-        <div class="community-feed-heading">
-          <h2 id="community-feed-title">전체 이야기</h2>
-          <label class="community-sr-only" for="community-sort">게시글 정렬</label>
-          <select id="community-sort"><option value="latest">최신순</option><option value="popular">인기순</option></select>
-        </div>
-        <p class="community-status" id="community-status" role="status" hidden></p>
-        <div id="community-feed" aria-busy="false"></div>
-        <aside class="community-practice-invite" id="community-practice-invite" aria-labelledby="community-practice-title">
-          <div class="community-card-meta"><span class="community-chip community-chip-practice">함께 실천</span><span>참여 안내</span></div>
-          <h2 id="community-practice-title">이번 주, 나를 위한 작은 실천</h2>
-          <p>내 생활에 맞는 목표 하나를 정해보세요.</p>
-          <div class="community-topic-chips"><span>걷기</span><span>식사 챙기기</span><span>쉬는 시간</span></div>
-          <p class="community-secondary">잘된 날도, 쉬어간 날도 함께 나눠요.</p>
-          <button type="button" class="community-primary" id="community-practice-write">내 목표 남기기 <span aria-hidden="true">→</span></button>
-        </aside>
-        <div class="community-write-bar"><button type="button" id="floating-write-btn" class="community-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 11-11 5 5L9 20H4Z"/><path d="m13 6 5 5"/></svg><span id="community-write-label">글쓰기</span></button></div>
+        <button type="button" id="floating-write-btn"><span id="community-write-label">글쓰기</span></button>
       </div>
+      <section class="community-shell" id="health-survey-main" aria-label="건강설문" hidden></section>
+      <nav class="community-shell" id="social-nav" aria-label="주요 메뉴"></nav>
 
       <!-- 1️⃣ 브랜드 이야기 -->
       <section id="habit-salon-brand" style="display:none;margin-bottom:40px;">
@@ -2743,31 +2731,19 @@
     <div id="free-write-fullscreen" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="community-write-title">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 id="community-write-title">✍️ 건강 이야기 쓰기</h2>
-          <button class="modal-close-btn" onclick="window.closeWriteModal()">×</button>
+          <h2 id="community-write-title">글쓰기</h2>
+          <button class="modal-close-btn" aria-label="글쓰기 닫기" onclick="window.closeWriteModal()">×</button>
         </div>
         <div class="modal-body">
           <form id="habit-salon-free-form">
             <div class="community-compose-fields">
-              <label for="community-post-board">게시판</label>
-              <select id="community-post-board" name="communityBoard">
-                <option value="talk">건강 수다</option>
-                <option value="question">궁금해요</option>
-                <option value="practice">함께 실천</option>
-              </select>
-              <label for="community-post-title">제목 (선택)</label>
-              <input id="community-post-title" name="title" maxlength="80" placeholder="어떤 이야기를 나누고 싶으세요?">
-            </div>
-            <div class="write-guide">
-              <p>짧은 이야기도 좋아요. 편하게 남겨주세요.</p>
-              <ul>
-                <li>건강을 챙기며 겪는 일과 궁금한 점</li>
-                <li>직접 해본 방법과 어려웠던 경험</li>
-                <li>나를 위한 작은 목표와 실천 이야기</li>
-              </ul>
+              <div id="community-post-choices" role="group" aria-label="게시판 선택"></div>
+              <input type="hidden" id="community-post-board" name="communityBoard" value="talk">
+              <label class="community-sr-only" for="community-post-title">제목 (선택)</label>
+              <input id="community-post-title" name="title" maxlength="80" placeholder="제목을 입력하세요 (선택)">
             </div>
             <div class="write-textarea-container">
-              <textarea id="habit-salon-free-content" 
+              <textarea id="habit-salon-free-content" aria-label="글 내용"
                         placeholder="오늘의 건강 이야기나 궁금한 점을 편하게 남겨주세요."
                         maxlength="500"></textarea>
               <div class="char-counter">0/500</div>
@@ -2775,7 +2751,7 @@
             <!-- 이미지 첨부 섹션 -->
             <div class="image-upload-section">
               <div class="image-upload-header">
-                <span class="image-upload-title">📷 이미지 첨부 (선택사항)</span>
+                <span class="image-upload-title">사진 첨부 (선택)</span>
                 <span class="image-upload-guide">3MB 이하 JPG, PNG 파일</span>
               </div>
               <div class="image-upload-container">
@@ -2797,6 +2773,7 @@
               </div>
             </div>
             <div class="write-modal-footer">
+              <div class="point-info">본문 10~49자 +30P · 50자 이상 +100P</div>
               <div class="write-modal-actions">
                 <button type="button" class="write-cancel-btn" onclick="window.closeWriteModal()">취소</button>
                 <button type="submit" class="write-submit-btn" disabled>
@@ -2857,7 +2834,7 @@
     import { getFirestore, collection, addDoc, getDocs, getDoc, getDocFromServer, onSnapshot, setDoc, updateDoc, doc, query, where, orderBy, serverTimestamp, deleteDoc, writeBatch, runTransaction, increment, enableNetwork, disableNetwork, connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
     import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-storage.js";
 
-    import { installCommunityPollStore } from "./js/community-poll-store.js?v=20261117-polls1";
+    import { installCommunityPollStore } from "./js/community-poll-store.js?v=20261218-social1";
     import { installCommunityActions } from "./js/community-actions.js?v=20261030-manage1";
     import { installHealthStoryComments } from "./js/health-story-comment-store.js?v=20261106-comments1";
 
@@ -3709,31 +3686,16 @@
           title: document.getElementById('community-post-title').value.trim()
         };
         // Same document collection and reward service; metadata is additive.
-        await window.addUserPost(content, selectedImageFile, metadata);
-        window.Community.posted(metadata.board);
+        const postId = await window.addUserPost(content, selectedImageFile, metadata);
         
         // 폼 초기화
         textarea.value = '';
         window.removeImagePreview(); // 이미지 미리보기 제거
         
-        const message = hasImage ?
-          '사진과 함께 건강 이야기가 등록되었어요.' :
-          '건강 이야기가 등록되었어요.';
+        const message = content.length >= 50 ? '글을 등록했어요 · +100P' : content.length >= 10 ? '글을 등록했어요 · +30P' : '글을 등록했어요';
         window.showSalonToast(message);
-        
-        // 포인트 표시 업데이트
-        const points = await window.getUserPoints();
-        const pointDisplay = document.getElementById('habit-salon-my-point');
-        if (pointDisplay) {
-          pointDisplay.textContent = points;
-        }
-        
-        // 모달 닫기
-        window.closeWriteModal();
-        
-        // 자유 섹션 새로고침
-        await window.loadFreeSection();
-        
+
+        window.Community.posted(metadata.board, postId);
       } catch (error) {
         console.error('자유글 작성 오류:', error);
         const errorMsg = error.message?.includes('storage') ? 
@@ -4356,75 +4318,7 @@
         });
       }
 
-      // 습관살롱 진입 버튼 초기화 (원본 방식 복원)
-      const enterBtn = document.getElementById('habit-salon-enter-btn');
-      const featuredDebate = document.getElementById('home-featured-debate');
-      if (enterBtn) {
-        const enterCommunity = async function(event) {
-          const featured = event.currentTarget === featuredDebate;
-          if (featured && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
-          event.preventDefault();
-          const postId = featured ? featuredDebate.hash.split('/post/')[1] : null;
-          try {
-            // 원본 방식: 간단한 show/hide
-            document.getElementById('main-section').style.display = 'none';
-            document.getElementById('habit-salon-main').style.display = 'block';
-            
-            // 뒤로가기 히스토리 추가 (최소한의 수정)
-            history.pushState({page: 'habit-salon'}, '', '#habit-salon');
-            window.scrollTo(0, 0);
-            
-            // 이벤트 리스너 초기화를 여기서도 실행
-            window.initializeEventListeners();
-            await window.initHabitSalon();
-            if (postId && location.hash === '#habit-salon') window.Community.openListedPost(postId);
-          } catch (error) {
-            console.error('습관살롱 진입 오류:', error);
-            window.showSalonToast('오류가 발생했습니다. 다시 시도해주세요.', 'error');
-          }
-        };
-        enterBtn.addEventListener('click', enterCommunity);
-        featuredDebate.addEventListener('click', enterCommunity);
-      }
-
-      // 플로팅 글쓰기 버튼 이벤트 리스너 (모바일 최적화)
-      const floatingWriteBtn = document.getElementById('floating-write-btn');
-      if (floatingWriteBtn) {
-        let touchHandled = false;
-        
-        // 터치 이벤트 처리 (모바일)
-        floatingWriteBtn.addEventListener('touchstart', function(e) {
-          touchHandled = true;
-          this.style.transform = 'scale(0.95)';
-        });
-        
-        floatingWriteBtn.addEventListener('touchend', function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          console.log('플로팅 글쓰기 버튼 터치됨');
-          window.openWriteModal();
-          
-          setTimeout(() => {
-            this.style.transform = 'scale(1)';
-            touchHandled = false;
-          }, 100);
-        });
-        
-        floatingWriteBtn.addEventListener('touchcancel', function() {
-          this.style.transform = 'scale(1)';
-          touchHandled = false;
-        });
-        
-        // 클릭 이벤트 처리 (데스크톱)
-        floatingWriteBtn.addEventListener('click', function(e) {
-          if (touchHandled) return; // 터치 이벤트가 이미 처리되었으면 무시
-          
-          e.preventDefault();
-          e.stopPropagation();
-          console.log('플로팅 글쓰기 버튼 클릭됨');
-          window.openWriteModal();
-        });
-      }
+      // Community and survey routes are managed by community.js.
     });
 
     // 샘플 데이터 추가 함수 (비활성화됨)
@@ -4648,7 +4542,7 @@
          document.getElementById('habit-salon-main').style.display = 'none';
          healthStories.style.display = 'block';
          currentPage = 'health-story';
-       } else if (state && state.page === 'habit-salon') {
+       } else if (state && (state.page === 'habit-salon' || state.page === 'health-survey')) {
          // 습관살롱 표시
          document.getElementById('main-section').style.display = 'none';
          document.getElementById('habit-salon-main').style.display = 'block';
@@ -5147,7 +5041,7 @@
         }));
         
         // 성공적으로 로딩되면 캐시에 저장
-        if (posts.length > 0) {
+        {
           localStorage.setItem('cached_user_posts', JSON.stringify(posts));
           localStorage.setItem('cached_user_posts_time', Date.now().toString());
         }
@@ -5218,7 +5112,7 @@
     };
 
     // 댓글 작성 함수
-    window.addComment = async function(postType, postId, content) {
+    window.addComment = async function(postType, postId, content, parentId = null) {
       try {
         const userId = window.getUserId();
         const nickname = localStorage.getItem('nickname');
@@ -5232,6 +5126,7 @@
         
         // Firestore에 저장
         const docRef = await addDoc(collection(db, `${postType}_comments`), {
+          ...(postType === 'free' && parentId ? { parentId } : {}),
           postId: postId,
           ...commentData
         });
@@ -5298,7 +5193,7 @@
         console.log('[디버깅] 로드된 댓글:', comments);
         
         // 성공적으로 로딩되면 캐시에 저장
-        if (comments.length > 0) {
+        {
           const cacheKey = `cached_comments_${postType}_${postId}`;
           localStorage.setItem(cacheKey, JSON.stringify(comments));
           localStorage.setItem(`${cacheKey}_time`, Date.now().toString());
@@ -5610,9 +5505,9 @@
   <script src="js/health-stories.js?v=20261106-feed1"></script>
   <script src="js/home-quiz.js?v=20261210-discovery"></script>
   <script src="js/quiz-art.js?v=quiz-art-1"></script>
-  <script src="js/home-dashboard.js?v=20261218-mall1"></script>
+  <script src="js/home-dashboard.js?v=20261218-social1"></script>
   <script src="js/home.js?v=20261204-dashboard"></script>
-  <script src="js/community-polls.js?v=20261117-polls1"></script>
-  <script src="js/community.js?v=20261204-discover"></script>
+  <script src="js/community-polls.js?v=20261218-social1"></script>
+  <script src="js/community.js?v=20261218-social1"></script>
 </body>
 </html>

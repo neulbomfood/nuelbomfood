@@ -32,74 +32,173 @@
     }
     return host;
   }
-  function mount(post) {
-    const host = el('section', 'community-poll');
-    host.setAttribute('aria-label', '건강 토론 설문');
-    const eyebrow = el('p', 'community-poll-eyebrow', '건강 토론 · 첫 참여 30P');
-    const question = el('h2', 'community-poll-question', post.poll.question);
-    const description = el('p', 'community-poll-description', '각 주장의 근거를 읽고, 위 문장에 대한 의견을 선택해주세요.');
-    const choices = el('div', 'community-poll-choices'); choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', '설문 선택지');
-    const status = el('p', 'community-poll-status', '참여 정보를 불러오는 중이에요…'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
-    const results = el('div', 'community-poll-results'); results.hidden = true;
-    const retry = el('button', 'community-poll-retry', '다시 불러오기'); retry.type = 'button'; retry.hidden = true;
-    const note = el('p', 'community-poll-note', '투표 보상은 안건당 1회이며, 선택을 바꿔도 추가 지급되지 않습니다. 댓글은 기존 댓글 보상 기준을 적용합니다. 투표 결과는 참여자의 의견이며 의학적 정답을 뜻하지 않습니다.');
-    host.append(eyebrow, question, description, choices, status, retry, results, note);
-    let data = null, busy = false, failed = false;
-    const buttons = new Map();
-    function paint() {
-      for (const [key, button] of buttons) {
-        button.disabled = busy || !data || !data.open;
-        button.setAttribute('aria-pressed', String(data?.choice === key));
+  const total = post => options.reduce((sum, key) => sum + Math.max(0, Number(post.pollCounts?.[key]) || 0), 0);
+  const button = (label, cls, click) => {
+    const node = el('button', cls, label);
+    node.type = 'button';
+    node.addEventListener('click', click);
+    return node;
+  };
+  // The survey screen has its own navigation, list and vote state. Do not
+  // mount a voting widget (or attempt a reward) while browsing the board.
+  let generation = 0;
+  function close() { generation++; }
+
+  async function open(host, requested, ui) {
+    const session = ++generation;
+    const active = () => session === generation && !host.hidden;
+    const header = el('header','nb-header');
+    const back = button('', '', () => history.back());
+    back.setAttribute('aria-label', '이전 화면으로'); back.append(ui.icon('back'));
+    const count = el('span','survey-progress');
+    header.append(back, el('h1', '', '건강설문'), count);
+    const main = el('div','survey-body');
+    const loading = el('p','survey-loading','설문을 불러오고 있어요…');
+    loading.setAttribute('role','status');
+    main.append(loading); host.replaceChildren(header, main);
+    function retry(message) {
+      loading.textContent = message;
+      loading.append(button('다시 불러오기','nb-text', () => open(host, requested, ui)));
+    }
+    let polls;
+    try {
+      polls = (await window.loadUserPosts()).filter(isPoll).map(p => ({...p,type:'free'}));
+    } catch {
+      if (active()) retry('설문을 불러오지 못했어요.'); return;
+    }
+    if (!active()) return;
+    if (!polls.length) { retry(window.communityReadErrors?.posts ? '연결을 확인해 주세요.' : '현재 등록된 설문이 없어요.'); return; }
+    const store = window.communityPollStore;
+    const votes = await store.participation(polls.map(p => p.id));
+    if (!active()) return;
+    const available = p => p.poll.status === 'open';
+    const priority = p => !available(p) ? 3 : votes.get(p.id) === null ? 0 : votes.get(p.id) ? 2 : 1;
+    const ordered = () => polls.slice().sort((a,b) => priority(a)-priority(b));
+    const first = polls.find(p => p.id === requested);
+    if (requested && !first) ui.notify('해당 설문을 찾을 수 없어 다른 설문을 열었어요.', 'info');
+    let current, serial = 0;
+    const panel = el('section','survey-panel');
+    const others = el('section','survey-more');
+    const discussion = el('details','survey-discussion');
+    main.replaceChildren(panel, others, discussion);
+    function updateList() {
+      const participated = [...votes.values()].filter(Boolean).length;
+      count.textContent = [...votes.values()].includes(undefined) ? '참여 확인 중' : '참여 ' + participated + ' / ' + polls.length;
+      const title = el('div', 'nb-section-heading');
+      title.append(el('h2','','다른 건강설문'),el('span','','미참여 설문 먼저'));
+      others.hidden = polls.length < 2;
+      others.replaceChildren(title);
+      for (const p of ordered()) {
+        if (p === current) continue;
+        const row = button('', 'survey-row', () => select(p));
+        const info = el('span','');
+        const status = !available(p) ? '마감' : votes.get(p.id) ? '참여 완료' : votes.get(p.id) === null ? '첫 투표 +30P' : '참여 내역 확인';
+        info.append(el('strong','',p.title || p.poll.question),el('small','',total(p).toLocaleString()+'명 참여 · '+status));
+        const mark = el('span','survey-mark');
+        mark.append(ui.icon(votes.get(p.id) ? 'check' : 'vote'));
+        if (votes.get(p.id)) mark.classList.add('done');
+        row.append(mark,info,ui.icon('right')); others.append(row);
       }
-      host.setAttribute('aria-busy', String(busy));
-      retry.hidden = busy || !failed;
-      results.replaceChildren(); results.hidden = !data?.choice;
-      if (!data?.choice) return;
-      const total = options.reduce((sum, key) => sum + (Number(data.counts[key]) || 0), 0);
-      results.append(el('h3', '', `참여 결과 · ${total.toLocaleString('ko-KR')}명`));
-      for (const key of options) {
-        const count = Number(data.counts[key]) || 0;
-        const percentage = total ? Math.round(count / total * 100) : 0;
-        const row = el('div', 'community-poll-result');
-        row.append(el('span', '', `${labels[key]}${key === data.choice ? ' · 내 선택' : ''}`), el('span', '', `${percentage}% (${count}명)`));
-        const bar = el('div', 'community-poll-bar'); bar.setAttribute('aria-hidden', 'true');
-        const fill = el('span'); fill.style.width = `${percentage}%`; bar.append(fill); row.append(bar); results.append(row);
+    }
+    function select(p) {
+      current = p;
+      const turn = ++serial;
+      const live = () => active() && turn === serial;
+      ui.route(p.id);
+      ui.unmountThread();
+      discussion.open = false;
+      const summary = el('summary','','설문 의견 보기 · 댓글 '+ (Number(p.commentCount)||0));
+      discussion.replaceChildren(summary);
+      discussion.ontoggle = () => {
+        if (live() && discussion.open && !discussion.querySelector('.community-comments')) ui.thread(p,discussion);
+      };
+      updateList();
+      const top = el('div','survey-labels');
+      const title = el('h2','',p.title || p.poll.question);
+      const claim = el('p','survey-claim',p.poll.question);
+      const evidence = el('details','survey-evidence');
+      evidence.append(el('summary','','찬반 근거와 출처 보기'),body(p));
+      evidence.hidden = !p.debateSections?.length;
+      claim.hidden = title.textContent === claim.textContent;
+      const choices = el('div','survey-options');
+      choices.setAttribute('role','group'); choices.setAttribute('aria-label','설문 선택지');
+      const status = el('p','survey-message'); status.setAttribute('role','status');
+      const actions = el('div','survey-buttons');
+      const confirm = button('투표하고 30P 받기','nb-primary', () => process(true));
+      const note = el('p','survey-note','참여자의 의견을 보여주는 설문이에요. 적립은 설문별 첫 투표 한 번만 가능해요.');
+      panel.replaceChildren(top,title,claim,evidence,choices,actions,status,note);
+      let data, selected, editing = false, busy = false, failed = false;
+      function paint() {
+        const result = data && !editing && (data.choice || !data.open);
+        const participants = total(p);
+        top.replaceChildren(el('span','',(!data ? '건강설문' : !data.open ? '마감' : editing ? '선택 변경' : result ? '투표 결과' : '진행 중')+' · '+participants.toLocaleString()+'명 참여'));
+        if (data && data.open) top.append(el('span','survey-bonus',data.choice ? '참여 완료' : '첫 투표 +30P'));
+        choices.replaceChildren(); actions.replaceChildren();
+        if (!data) return;
+        for (const key of options) {
+          if (result) {
+            const row = el('div','survey-result');
+            const value = data.counts[key];
+            const pct = participants ? Math.round(100 * value / participants) : 0;
+            const bar = el('span','survey-bar');
+            bar.style.width = pct+'%';
+            const text = el('span','', labels[key]);
+            if (key === data.choice) {
+              row.classList.add('is-mine'); text.prepend(ui.icon('check'));
+              text.append(el('span','community-sr-only','내 선택'));
+            }
+            row.append(bar,text,el('strong','',value+'명 · '+pct+'%')); choices.append(row);
+          } else {
+            const choice = button(labels[key], 'survey-choice', () => {
+              selected = key;
+              for (const node of choices.children) node.setAttribute('aria-pressed',String(node === choice));
+              confirm.disabled = false;
+            });
+            choice.setAttribute('aria-pressed',String(selected===key));
+            choice.disabled = busy || failed; choices.append(choice);
+          }
+        }
+        if (result) {
+          if (data.open) actions.append(button('선택 바꾸기','nb-text',() => {editing=true;selected=data.choice;paint();}));
+          if (polls.length>1) actions.append(button('다음 설문 →','nb-text',() => {
+            const next = ordered().find(q => q!==p && priority(q)===0);
+            select(next || polls[(polls.indexOf(p)+1)%polls.length]);
+          }));
+        } else {
+          if (editing) actions.append(button('변경 취소','nb-text',() => {editing=false;paint();}));
+          confirm.textContent = busy ? '저장 중…' : editing ? '선택 변경하기' : '투표하고 30P 받기';
+          confirm.disabled = busy || failed || !selected;
+          actions.append(confirm);
+        }
+        for (const child of actions.children) if (busy || failed) child.disabled = true;
       }
-    }
-    function message(saved = false) {
-      if (!data.open) return '참여가 마감된 설문이에요.';
-      if (!data.choice) return '어떤 의견을 선택해도 첫 참여에 30P를 받아요.';
-      if (data.reward?.status === 'pending') return '투표는 저장됐어요. 30P 적립 확인이 지연되고 있어요. 다시 불러오면 확인할 수 있어요.';
-      if (saved && data.reward?.newlyCredited) return '투표가 저장됐어요. 첫 참여 30P가 적립됐어요.';
-      return `내 선택: ${labels[data.choice]} · 첫 참여 30P 지급 완료. 의견을 바꿀 수 있어요.`;
-    }
-    async function load() {
-      if (busy) return;
-      busy = true; failed = false; paint();
-      try {
-        data = await window.communityPollStore.load(post.id);
-        status.textContent = message(); failed = data.reward?.status === 'pending';
-      } catch { failed = true; status.textContent = '설문을 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해주세요.'; }
-      finally { busy = false; paint(); }
-    }
-    for (const key of options) {
-      const button = el('button', 'community-poll-choice', labels[key]); button.type = 'button'; button.disabled = true;
-      button.addEventListener('click', async () => {
-        if (busy || !data?.open) return;
-        busy = true; failed = false; status.textContent = '선택을 저장하고 있어요…'; paint();
+      async function process(saving) {
+        if (busy || !live() || (saving && (!selected || !data?.open))) return;
+        busy=true; failed=false;
+        status.textContent = saving ? '저장하고 있어요…' : '참여 내역을 확인하고 있어요…'; paint();
         try {
-          data = await window.communityPollStore.vote(post.id, key);
-          post.pollCounts = data.counts; status.textContent = message(true); failed = data.reward?.status === 'pending';
-        } catch (error) {
+          const response = await (saving ? store.vote(p.id,selected) : store.load(p.id));
+          if (!live()) return;
+          data=response; editing=false; selected=data.choice;
+          p.pollCounts=data.counts; p.poll.status=data.open?'open':'closed';
+          votes.set(p.id,data.choice); updateList();
+          status.textContent = '';
+          if (data.reward?.status==='pending') {
+            status.textContent='투표를 저장했어요. 포인트 적립 확인이 늦어지고 있어요.';
+            status.append(button('다시 확인','nb-text',()=>process(false)));
+          } else if (saving) ui.notify(data.firstVote && data.reward?.newlyCredited ? '첫 투표 완료 · +30P' : '선택을 저장했어요.', 'success');
+        } catch {
+          if (!live()) return;
           failed = true;
-          status.textContent = /^[가-힣]/.test(error.message || '') ? error.message : '저장을 확인하지 못했어요. 다시 불러와 참여 상태를 확인해주세요.';
-        } finally { busy = false; paint(); }
-      });
-      buttons.set(key, button); choices.append(button);
+          status.textContent = saving ? '투표 저장 여부를 확인해 주세요.' : '참여 내역을 불러오지 못했어요.';
+          status.append(button('다시 불러오기','nb-text',()=>process(false)));
+        } finally { busy=false; if(live()) paint(); }
+      }
+      window.scrollTo(0,0);
+      process(false);
     }
-    retry.addEventListener('click', load);
-    void load();
-    return host;
+    select(first || ordered()[0]);
   }
-  window.CommunityPolls = {isPoll, body, mount};
+  window.CommunityPolls = {isPoll,body};
+  window.HealthSurvey = {open,close};
 })();

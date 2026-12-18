@@ -83,6 +83,17 @@ export function installCommunityPollStore(target, {db, doc, getDoc, runTransacti
     inFlight.set(postId, task);
     return task;
   }
-  target.communityPollStore = {load, vote};
+  // Reading the index must never run the reward recovery path in load().
+  async function participation(ids) {
+    const userId = user();
+    const entries = await Promise.all(ids.map(async id => {
+      try {
+        const value = (await getDoc(voteRef(id, userId))).data();
+        return [id, ownsVote(value, id, userId) ? value.choice : null];
+      } catch { return [id, undefined]; }
+    }));
+    return new Map(entries);
+  }
+  target.communityPollStore = {load, vote, participation};
   return target.communityPollStore;
 }

@@ -1,19 +1,22 @@
 /* Presentation and board metadata only. Firestore collections and reward services are reused. */
 (() => {
-  const boards = { talk: '건강 수다', question: '궁금해요', practice: '함께 실천' };
-  const boardOf = value => Object.hasOwn(boards, value) ? value : 'talk';
+  const boards = { talk:'자유게시판', question:'질문', meal:'식단 인증', review:'후기' };
+  // Existing practice posts stay visible under Free without changing their stored records.
+  const boardOf = value => Object.hasOwn(boards,value) ? value : 'talk';
+  const isSurvey = post => post.kind==='health-debate' || !!post.poll || /^neulbom-debate-/.test(post.id);
+  const score = p => Math.max(0,Number(p.likes)||0)+Math.max(0,Number(p.commentCount)||0);
   const timestamp = value => {
     if (typeof value?.seconds === 'number') return value.seconds * 1000;
     if (typeof value?.toMillis === 'function') return value.toMillis();
     return new Date(value || 0).getTime() || 0;
   };
   // Member conversations use user_posts; legacy multiple-choice questions keep their own page.
-  const entries = posts => posts.map(post => ({ ...post, type: 'free', board: boardOf(post.communityBoard) }));
+  const entries = posts => posts.filter(post => !isSurvey(post)).map(post => ({ ...post, type: 'free', board: boardOf(post.communityBoard) }));
   const select = (posts, board, query, sort) => {
     const needle = query.trim().toLocaleLowerCase();
     return posts.filter(post => (board === 'all' || post.board === board) &&
       [post.title, post.question, post.content, post.nickname].join(' ').toLocaleLowerCase().includes(needle))
-      .sort((a, b) => (sort === 'popular' ? (Number(b.likes) || 0) - (Number(a.likes) || 0) : 0) ||
+      .sort((a, b) => (sort === 'popular' ? score(b) - score(a) : 0) ||
         timestamp(b.timestamp) - timestamp(a.timestamp));
   };
   const safeImage = (value, base = 'https://neulbomfood.github.io/nuelbomfood/') => {
@@ -196,6 +199,9 @@
     const userId = window.getUserId();
     if (state.activityUser === userId) return userId;
     state.activityUser = userId;
+    const saved=readStored(savedKey(),[]);
+    state.saved=new Set(Array.isArray(saved)?saved:[]);
+    byId('community-activity-toggle').replaceChildren(avatar(userId));
     const cached = readStored(activityKey(userId), {});
     state.myComments = Array.isArray(cached.myComments) ? cached.myComments : [];
     state.threadComments = Array.isArray(cached.comments) ? cached.comments : [];
@@ -205,7 +211,7 @@
     state.activityError = false;
     return userId;
   }
-  const mine = () => activityOf(state.posts, state.myComments, state.activityUser);
+  const mine = () => ({...activityOf(state.posts,state.myComments,state.activityUser), saved:state.posts.filter(p=>state.saved.has(p.id))});
   const hasUnread = post => unreadFor(post.id, state.threadComments, state.readMarks[post.id], state.activityUser);
   function markRead(post, comments) {
     if (state.detailId !== post.id || document.hidden || byId('habit-salon-main').style.display === 'none') return;
@@ -220,14 +226,13 @@
     const groups = mine();
     const tracked = [...new Map([...groups.posts, ...groups.comments].map(post => [post.id, post])).values()];
     const unread = tracked.filter(hasUnread).length;
-    toggle.setAttribute('aria-pressed', String(state.view === 'activity'));
-    byId('habit-salon-main-back-btn').setAttribute('aria-label', state.view === 'activity' ? '커뮤니티로 돌아가기' : '홈으로 돌아가기');
-    toggle.setAttribute('aria-label', unread ? `내 활동, 새 댓글이 있는 글 ${unread}개` : '내 활동');
+    byId('community-notices').setAttribute('aria-label',unread?'알림 · 새 댓글이 있는 글 '+unread+'개':'알림');
     const badge = byId('community-activity-badge');
     badge.hidden = unread === 0; badge.textContent = String(unread);
     byId('community-activity-posts').textContent = `내가 쓴 글 ${groups.posts.length}`;
     byId('community-activity-comments').textContent = `댓글 단 글 ${groups.comments.length}`;
-    for (const kind of ['posts', 'comments']) byId(`community-activity-${kind}`).setAttribute('aria-pressed', String(state.activityTab === kind));
+    byId('community-activity-saved').textContent='저장한 글 '+groups.saved.length;
+    for(const kind of ['posts','comments','saved']) byId('community-activity-'+kind).setAttribute('aria-pressed',String(state.activityTab===kind));
     const notice = byId('community-activity-status');
     notice.hidden = !state.activityError;
     notice.textContent = '내 활동을 새로 불러오지 못했어요. 저장된 기록이 표시될 수 있어요.';
@@ -258,18 +263,6 @@
     }
     render();
   }
-  function openActivity(push = true) {
-    if (push && state.view !== 'activity') {
-      history.replaceState({ ...history.state, page: 'habit-salon', communityListScroll: window.scrollY }, '', location.href);
-      history.pushState({ page: 'habit-salon', communityView: 'activity', activityTab: state.activityTab }, '', '#habit-salon/activity');
-    }
-    state.view = 'activity'; state.query = '';
-    byId('community-search-input').value = '';
-    byId('community-search-form').hidden = true;
-    byId('community-search-toggle').setAttribute('aria-expanded', 'false');
-    render(); window.scrollTo(0, 0); refresh();
-  }
-
   function updatePoints() {
     const points = window.pointsManager?.getPoints() ?? Number(localStorage.getItem('points') || 0);
     byId('habit-salon-my-point').textContent = points;
@@ -288,34 +281,18 @@
       card.append(button('검색 지우기', 'community-more', () => { byId('community-search-input').value = ''; state.query = ''; render(); }));
       return card;
     }
-    if (state.view === 'activity') {
-      if (!state.activityLoaded) {
-        card.append(el('p', '', '내 활동을 불러오는 중이에요…')); return card;
+    if (state.view==='activity') {
+      if(state.activityTab!=='saved' && (!state.activityLoaded || state.activityError)) {
+        card.append(el('p','',state.activityError?'내 활동을 확인하지 못했어요.':'내 활동을 불러오는 중이에요…'));
+        if (state.activityError) card.append(button('다시 불러오기','nb-text',refresh));
+        return card;
       }
-      if (state.activityError) {
-        card.append(el('h3', '', '내 활동을 확인하지 못했어요'), el('p', '', '연결을 확인한 뒤 다시 불러와 주세요.'));
-        card.append(button('다시 불러오기', 'community-more', refresh)); return card;
-      }
-      card.append(el('h3', '', state.activityTab === 'posts' ? '아직 내가 쓴 글이 없어요' : '아직 댓글로 참여한 글이 없어요'),
-        el('p', '', state.activityTab === 'posts' ? '나의 건강 이야기나 궁금한 점을 편하게 남겨보세요.' : '관심 있는 이야기에서 나의 경험이나 응원을 나눠보세요.'));
-      card.append(button(state.activityTab === 'posts' ? '첫 이야기 남기기' : '전체 이야기 둘러보기', 'community-more', () => state.activityTab === 'posts' ? write('talk') : history.back()));
+      const caption={saved:'저장한 글을 이 기기에서 모아볼 수 있어요.',posts:'아직 작성한 글이 없어요.',comments:'아직 댓글을 남긴 글이 없어요.'};
+      card.append(el('p','',caption[state.activityTab]),button('커뮤니티 둘러보기','nb-text',()=>navigate('community')));
       return card;
     }
-    const copy = {
-      all: ['건강한 일상, 첫 이야기를 기다려요', '건강을 챙기며 겪는 일과 궁금한 점을 편하게 나눠주세요.'],
-      talk: ['나의 건강 이야기를 들려주세요', '잘된 일도, 생각처럼 안 된 일도 함께 나눠요.'],
-      question: ['늘봄에게 첫 질문을 남겨주세요', '건강한 일상을 위한 궁금한 점이나 늘봄에 바라는 이야기를 남겨주세요.'],
-      practice: ['나를 위한 작은 시작을 기록해요', '각자의 생활에 맞는 목표와 실천 이야기를 기다려요.']
-    }[state.board];
-    card.append(el('h3', '', copy[0]), el('p', '', copy[1]));
-    const links = el('div', 'community-empty-links');
-    if (state.board === 'all') {
-      links.append(button('건강 수다 · 요즘 건강을 위해 해본 일 →', '', () => write('talk')),
-        button('궁금해요 · 다른 사람의 경험이 궁금할 때 →', '', () => write('question')));
-    } else {
-      links.append(button(`${boards[state.board]}에 첫 글 남기기 →`, '', () => write(state.board)));
-    }
-    card.append(links);
+    const copy={all:'첫 이야기를 기다려요',talk:'요즘 어떻게 지내세요?',question:'궁금한 점을 물어보세요',meal:'오늘 식단을 공유해 보세요',review:'직접 경험한 후기를 들려주세요'};
+    card.append(el('h3','',state.sort==='own'?'이 게시판에 쓴 글이 없어요':copy[state.board]),button('글쓰기','nb-text',()=>write(state.board)));
     return card;
   }
 
@@ -353,18 +330,6 @@
     render();
   }
 
-  function answerStatus(post) {
-    const record = answerRecords.get(post.id);
-    const ready = record?.status === 'ready';
-    const answered = ready && record.count > 0;
-    const row = el('div', `community-answer-status${answered ? ' is-answered' : ''}`);
-    row.append(el('span', '', answered ? '🌱 늘봄 답변' : ready ? '답변 기다리는 중' : record?.status === 'error' ? '답변 확인하기' : '답변 확인 중…'));
-    if (answered || record?.status === 'error') {
-      const arrow = el('span', '', '›'); arrow.setAttribute('aria-hidden', 'true'); row.append(arrow);
-    }
-    return row;
-  }
-
   function paintAnswers(post, answers, fresh) {
     const section = detailShell?.querySelector('#community-operator-answers');
     if (!section || state.detailId !== post.id) return;
@@ -392,25 +357,50 @@
   }
 
   function paintComments(post, list, comments, fresh = true) {
-      const separated = splitQuestionComments(post, comments);
-      rememberAnswers(post, comments, fresh);
-      if (post.board === 'question') paintAnswers(post, separated.answers, fresh);
-      list.replaceChildren();
-      if (!separated.comments.length) list.append(el('p', 'community-secondary', '첫 번째 이야기를 남겨주세요.'));
-      for (const comment of separated.comments) {
-        const row = el('div', 'community-comment');
-        const header = el('div', 'community-comment-header');
-        header.append(el('strong', '', comment.nickname || comment.author || '익명'), el('time', '', timeText(comment.timestamp)));
-        const menu = ownerMenu('comment', comment, post); if (menu) header.append(menu);
-        row.append(header, el('p', '', comment.text ?? comment.content ?? ''));
-        list.append(row);
+    const separated = splitQuestionComments(post, comments);
+    rememberAnswers(post, comments, fresh);
+    if (post.board === 'question') paintAnswers(post, separated.answers, fresh);
+    list.replaceChildren();
+    if (!separated.comments.length) list.append(el('p','community-secondary','첫 댓글을 남겨보세요.'));
+    const roots = new Set(separated.comments.filter(c=>!c.parentId).map(c=>c.id));
+    function rowFor(comment, nested) {
+      const row=el('div','community-comment'+(nested?' nb-reply':''));
+      const header=el('div','community-comment-header');
+      if (post.poll) header.append(el('strong','',nameOf(comment)));
+      else header.append(authorButton(comment));
+      header.append(el('time','',timeText(comment.timestamp)));
+      const menu=ownerMenu('comment',comment,post);
+      if (menu) header.append(menu);
+      if (!nested && comment.parentId) row.append(el('small','','원댓글이 삭제되었어요.'));
+      row.append(header,el('p','',comment.text ?? comment.content ?? ''));
+      if (!nested && !comment.parentId) row.append(button('답글 달기','nb-answer',()=>{
+        const form=list.parentElement.querySelector('form');
+        form.dataset.reply=comment.id;
+        const target=form.querySelector('.nb-target');
+        target.hidden=false;
+        target.firstElementChild.textContent=nameOf(comment)+'님에게 답글 쓰는 중';
+        const input=form.querySelector('textarea');input.focus();
+      }));
+      list.append(row);
+    }
+    for(const c of separated.comments) {
+      if(c.parentId && roots.has(c.parentId)) continue;
+      rowFor(c,false);
+      if (!c.parentId) for(const reply of separated.comments.filter(r=>r.parentId===c.id).reverse()) rowFor(reply,true);
+    }
+    if (!post.poll) markRead(post, comments);
+    if (fresh) { post.commentCount = comments.length; syncPost(post); }
+    if (isCurrentThread(post)) {
+      byId('community-detail-comment-heading').textContent = '댓글 '+separated.comments.length;
+      const chat = detailShell.querySelector('.nb-actions button:nth-child(2)');
+      if (chat && !post.poll) {
+        chat.replaceChildren(icon('chat'),String(comments.length));
+        chat.setAttribute('aria-label','댓글 '+comments.length+'개 보기');
       }
-      markRead(post, comments);
-      if (fresh) { post.commentCount = comments.length; syncPost(post); }
-      if (state.detailId === post.id) {
-        byId('community-detail-comment-heading').textContent = post.board === 'question' ? `댓글로 이야기 이어가기 ${separated.comments.length}` : `댓글 ${comments.length}`;
-      }
+      if (post.poll) list.closest('details').querySelector('summary').textContent='설문 의견 보기 · 댓글 '+comments.length;
+    }
   }
+  const isCurrentThread = post => post.poll ? state.surveyThread===post.id && state.view==='survey' : state.detailId===post.id;
   async function loadComments(post, list) {
     if (!list) return;
     const version = (commentVersions.get(post.id) || 0) + 1;
@@ -420,11 +410,11 @@
       const comments = post.board === 'question'
         ? await window.loadCommunityQuestionComments([post.id])
         : await window.getComments(post.type, post.id);
-      if (!list.isConnected || state.detailId !== post.id || commentVersions.get(post.id) !== version) return;
+      if (!list.isConnected || !isCurrentThread(post) || commentVersions.get(post.id) !== version) return;
       paintComments(post, list, comments);
       render();
     } catch (error) {
-      if (!list.isConnected || state.detailId !== post.id || commentVersions.get(post.id) !== version) return;
+      if (!list.isConnected || !isCurrentThread(post) || commentVersions.get(post.id) !== version) return;
       if (post.board === 'question') {
         let cached = [];
         try { cached = JSON.parse(localStorage.getItem(`cached_comments_free_${post.id}`) || '[]'); } catch {}
@@ -438,35 +428,144 @@
 
   const headlineOf = post => post.title || post.question || String(post.content ?? '').split('\n')[0].slice(0, 60) || boards[post.board];
 
+  // Artwork consists only of local paths. All user text is inserted as text nodes.
+   const paths={
+   search:'M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',
+   bell:'M6 9a6 6 0 1 1 12 0c0 6 2.5 6 2.5 8H3.5C3.5 15 6 15 6 9ZM10 20a2.4 2.4 0 0 0 4 0M12 2v1',
+   back:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',close:'M6 6l12 12M6 18 18 6',arrow:'M12 20V4m-7 7 7-7 7 7',
+   chat:'M21 11a9 8.4 0 0 1-9 8.5 11 11 0 0 1-4-.75L3 21l1.3-5A8 8 0 0 1 3 11a9 8.4 0 0 1 18 0Z',heart:'M12 20.5 4.1 13C-2.4 6.7 6.6-.8 12 6.3 17.4-.8 26.4 6.7 19.9 13Z',
+   mark:'M5 20.5V5q0-2 2-2h10q2 0 2 2v15.5L12 16Z',plus:'M12 4v16M4 12h16',pen:'m3 21 1-5L16.5 3.5q1.5-1.5 3 0l1 1q1.5 1.5 0 3L8 20Zm11.5-15.5 4 4',
+   talk:'M4 4h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8l-5 4V6q0-2 1-2ZM7 8h6m-6 3h3m10-3v12l-4-2h-5',
+   vote:'M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3M8 16v-4m4 4V8m4 8v-6',
+   user:'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21a8 7 0 1 1 16 0Z',check:'M4 12.5 9 17l11-11',
+   compact:'M4 5h16M4 10h16M4 15h16M4 20h16',expanded:'M4 4h16v6H4ZM4 14h16v6H4Z',
+   };
+   const ic=k=>'<svg class="nb-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
+   const leaf='<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path fill="#93b848" d="M15 26C5 25 2 19 2 11c10 0 15 6 13 15Z"/><path fill="#169463" d="M14 26C12 13 18 6 30 4c1 12-5 20-16 22Z"/><path fill="none" stroke="#f8ffdb" stroke-width="1.3" stroke-linecap="round" d="m14 26 9-13"/></svg>';
+   const flame='<svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 26"><path fill="#ff7042" d="M13 1C14 7 4 8 5 15c-1-1-2-3-2-4C-3 26 23 31 22 15c0-4-3-7-5-8 1 3 0 5-1 6 1-4-1-10-3-12Z"/><path fill="#ffd75f" d="M12 12c1 5-5 5-4 9 1 5 10 3 8-3-2 2-1-4-4-6Z"/></svg>';
+   const palettes=[['#fae9b9','#ffcc66'],['#e7e1fb','#a19ada'],['#d5efdf','#91c28a'],['#d4ebf9','#7eaad0'],['#ffe3d2','#f29565'],['#f5dfe9','#f4a9b7'],['#ffeacf','#cb9265'],['#d6f0e9','#67bf90'],['#e4dcd0','#a6806b'],['#dce4fe','#a8b7ee'],['#f0edbc','#bfcb60'],['#fbe4e3','#f38976']];
+   function face(i){
+    const [bg,skin]=palettes[i], type=i%4;
+    const ears=['<ellipse cx="23" cy="22" rx="6" ry="13"/><ellipse cx="39" cy="22" rx="6" ry="13"/>','<path d="M12 34 14 12 31 25 49 12 52 34Z"/>','<path fill="#398150" d="M31 22Q14 21 15 9q16 1 16 13Q33 7 47 6q-1 15-16 16"/>','<circle cx="17" cy="22" r="9"/><circle cx="47" cy="22" r="9"/>'][type];
+    return '<svg class="nb-avatar" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="'+bg+'"/><g fill="'+skin+'">'+ears+'<ellipse cx="32" cy="39" rx="23" ry="20"/></g><ellipse cx="32" cy="43" rx="17" ry="13" fill="#fff8df" opacity=".86"/><path d="M24 35v2m16-2v2m-11 7q3 3 6 0" stroke="#382d24" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M18 42h3m22 0h3" stroke="#ff9873" stroke-width="3.5" stroke-linecap="round"/></svg>';
+   }
+  function graphic(svg) {
+    const container = el('span');
+    container.innerHTML = svg;
+    return container.firstElementChild;
+  }
+  const icon = name => graphic(ic(name));
+  function avatar(uid) {
+    let hash = 0;
+    for (const ch of String(uid || 'guest')) hash = (31 * hash + ch.codePointAt(0)) >>> 0;
+    return graphic(face(hash % palettes.length));
+  }
+  const nameOf = item => item.nickname || item.author || '익명';
+  function authorButton(item) {
+    const author = button(nameOf(item),'nb-author',() => {
+      if (item.userId) navigate('author', {author:item.userId, nickname:nameOf(item)});
+    });
+    author.prepend(avatar(item.userId));
+    author.disabled = !item.userId;
+    author.setAttribute('aria-label',nameOf(item)+' 프로필');
+    return author;
+  }
+  const savedKey = () => 'neulbom_saved_posts_' + state.activityUser;
+  function savePost(id) {
+    if (state.saved.has(id)) state.saved.delete(id);
+    else state.saved.add(id);
+    storeLocal(savedKey(), [...state.saved]);
+    const on = state.saved.has(id);
+    notify(on ? '이 기기에 저장했어요. 내 활동에서 확인하세요.' : '저장을 해제했어요.', 'success');
+    render();
+  }
+  const liking = new Set();
+  function reactions(post, detail=false) {
+    const wrap = el('div','nb-actions');
+    const like = button('', 'nb-heart',async () => {
+      if (liking.has(post.id)) return;
+      liking.add(post.id); like.disabled = true;
+      try {
+        const liked = await window.toggleLike('free',post.id);
+        if (liked !== wasLiked) post.likes = Math.max(0, (Number(post.likes)||0)+(liked ? 1 : -1));
+        post.isLiked = liked; syncPost(post);
+      } catch { notify('좋아요를 처리하지 못했어요.'); }
+      finally { liking.delete(post.id); paint(); render(); }
+    });
+    const chat = button('', '', () => {
+      if (!detail) openPost(post);
+      const comments = byId('community-detail-comments');
+      comments?.scrollIntoView({block:'start'});
+      byId('community-detail-comment-input')?.focus({preventScroll:true});
+    });
+    const save = button('', 'nb-save', () => { savePost(post.id); paint(); });
+    let wasLiked;
+    function paint() {
+      wasLiked = localStorage.getItem('like_free_'+post.id)==='true' || post.isLiked === true;
+      like.replaceChildren(icon('heart'),String(Number(post.likes)||0));
+      like.disabled = liking.has(post.id);
+      like.setAttribute('aria-pressed',String(wasLiked));
+      like.setAttribute('aria-label','좋아요 '+(Number(post.likes)||0));
+      chat.replaceChildren(icon('chat'),String(Number(post.commentCount)||0));
+      chat.setAttribute('aria-label','댓글 '+(Number(post.commentCount)||0)+'개 보기');
+      save.replaceChildren(icon('mark'));
+      save.setAttribute('aria-label','글 저장');
+      save.setAttribute('aria-pressed',String(state.saved.has(post.id)));
+    }
+    paint(); wrap.append(like,chat,save); return wrap;
+  }
+
   function postCard(post) {
-    const card = el('article', 'community-post community-post-summary');
+    const card = el('article','nb-post');
     card.dataset.postId = post.id;
-    const link = el('a', 'community-post-link');
-    link.href = `#habit-salon/post/${encodeURIComponent(post.id)}`;
-    const unread = hasUnread(post);
-    link.setAttribute('aria-label', `${headlineOf(post)} · 댓글 ${Number(post.commentCount) || 0}${unread ? ' · 새 댓글' : ''}`);
-    link.addEventListener('click', event => {
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const meta = el('div','nb-meta');
+    meta.append(authorButton(post),el('time','','· '+timeText(post.timestamp)));
+    if (hasUnread(post)) meta.append(el('span','community-new-comment','새 댓글'));
+    meta.append(el('span','nb-cat cat-'+post.board,post.communityBoard==='practice' ? '함께 실천' : boards[post.board]));
+    const link = el('a','nb-link');
+    link.href = '#habit-salon/post/'+encodeURIComponent(post.id);
+    link.addEventListener('click',event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault(); openPost(post);
     });
-    link.append(el('span', `community-chip community-chip-${post.board}`, boards[post.board]));
-    if (window.CommunityPolls?.isPoll(post)) link.append(el('span', 'community-poll-chip', `건강 토론 ${String(post.debateNumber || '').padStart(2, '0')} · 투표 30P`));
-    if (unread) link.append(el('span', 'community-new-comment', '새 댓글'));
-    const title = el('h3', '', headlineOf(post));
-    link.append(title);
-    const content = String(post.content ?? '').replace(/\s+/g, ' ').trim();
-    if (content && content !== title.textContent) link.append(el('p', 'community-post-preview', content));
-    const footer = el('div', 'community-summary-meta');
-    footer.append(el('span', 'community-summary-author', post.nickname || '익명'), el('time', '', timeText(post.timestamp)));
-    if (post.imageUrl) footer.append(el('span', 'community-attachment', '사진 첨부'));
-    footer.append(el('span', 'community-summary-count', `댓글 ${Number(post.commentCount) || 0}`));
-    link.append(footer);
-    if (post.board === 'question') {
-      const status = answerStatus(post); link.append(status);
-      link.setAttribute('aria-label', `${link.getAttribute('aria-label')} · ${status.firstElementChild.textContent}`);
+    const text = el('div','nb-copy');
+    const title = headlineOf(post);
+    text.append(el('h3','',title));
+    const preview = String(post.content ?? '').trim().replace(/\s+/g,' ');
+    if (preview && preview!==title) text.append(el('p','',preview));
+    link.append(text);
+    const url = post.imageUrl && safeImage(post.imageUrl,document.baseURI);
+    if (url && !state.compact) {
+      const thumb=el('img','nb-thumb');
+      thumb.alt='첨부 사진'; thumb.loading='lazy'; thumb.src=url;
+      thumb.addEventListener('error',()=>thumb.remove(),{once:true}); link.append(thumb);
     }
-    card.append(link);
+    card.append(meta,link);
+    if (post.board==='question' && answerRecords.get(post.id)?.count) {
+      card.append(button('늘봄 답변 보기 ›','nb-text',()=>openPost(post)));
+    }
+    card.append(reactions(post));
     return card;
+  }
+
+  function renderHot(show) {
+    const hot = byId('community-hot');
+    const ranked = show ? select(state.posts,'all','','popular').filter(p=>score(p)>0).slice(0,3) : [];
+    hot.hidden = !ranked.length; hot.replaceChildren();
+    if (hot.hidden) return;
+    const row = el('div','nb-section-heading');
+    const heading = el('h2','','지금 인기 있는 글');
+    heading.prepend(graphic(flame));
+    const more = button('더보기','',()=>sortBy('popular')); more.append(icon('right'));
+    row.append(heading,more); hot.append(row);
+    ranked.forEach((post,i)=>{
+      const item=button('','nb-rank',()=>openPost(post));
+      const replies=el('span','',String(Number(post.commentCount)||0));
+      replies.prepend(icon('chat'));
+      item.append(el('em','',i+1),el('strong','',headlineOf(post)),replies);
+      item.setAttribute('aria-label',headlineOf(post)+' · 댓글 '+(Number(post.commentCount)||0));
+      hot.append(item);
+    });
   }
 
   function syncPost(post) {
@@ -479,31 +578,25 @@
     if (push) {
       state.listScroll = window.scrollY;
       state.returnPostId = post.id;
-      history.replaceState({ ...history.state, page: 'habit-salon', communityListScroll: state.listScroll }, '', location.href);
-      history.pushState({ page: 'habit-salon', communityPostId: post.id, communityListScroll: state.listScroll, communityView: state.view, activityTab: state.activityTab }, '', `#habit-salon/post/${encodeURIComponent(post.id)}`);
+      rememberPage();
+      history.pushState({...history.state,communityPostId:post.id},'','#habit-salon/post/'+encodeURIComponent(post.id));
     }
     state.detailId = post.id;
+    paintNav();
     const nav = el('nav', 'community-detail-nav');
     nav.setAttribute('aria-label', '게시글 탐색');
-    nav.append(button(post.board === 'question' && state.view === 'community' && state.board === 'question' ? '‹ 궁금해요' : '‹ 목록으로', 'community-detail-back', () => history.back()), el('span', '', boards[post.board]));
+    nav.append(button(post.board === 'question' && state.view === 'community' && state.board === 'question' ? '‹ 질문' : '‹ 목록으로', 'community-detail-back', () => history.back()), el('span', '', boards[post.board]));
     detailShell.replaceChildren(nav, detailCard(post));
     listShell.hidden = true; detailShell.hidden = false;
     window.scrollTo(0, 0);
     byId('community-detail-title').focus({ preventScroll: true });
   }
 
-  function closeDetail(restore = true) {
+  function closeDetail() {
     if (!state.detailId) return;
     state.detailId = null;
     state.activeCommentList = null;
     detailShell.hidden = true; detailShell.replaceChildren(); listShell.hidden = false;
-    render();
-    if (restore) requestAnimationFrame(() => {
-      if (state.detailId) return;
-      const row = [...byId('community-feed').children].find(node => node.dataset.postId === state.returnPostId);
-      row?.querySelector('a')?.focus({ preventScroll: true });
-      window.scrollTo(0, state.listScroll);
-    });
   }
 
   function detailCard(post) {
@@ -511,8 +604,7 @@
     card.dataset.postId = post.id;
     card.dataset.postType = post.type;
     const meta = el('div', 'community-card-meta');
-    meta.append(el('span', `community-chip community-chip-${post.board}`, boards[post.board]),
-      el('span', 'community-author', post.nickname || '익명'));
+    meta.append(authorButton(post),el('span','nb-cat cat-'+post.board,boards[post.board]));
     meta.append(el('time', 'community-time', timeText(post.timestamp)));
     const menu = ownerMenu('post', post); if (menu) meta.append(menu);
     card.append(meta);
@@ -520,9 +612,7 @@
     const title = el('h1', '', headlineOf(post));
     title.id = 'community-detail-title'; title.tabIndex = -1;
     card.append(title);
-    if (window.CommunityPolls?.isPoll(post)) {
-      card.append(window.CommunityPolls.body(post), window.CommunityPolls.mount(post));
-    } else if (content) card.append(el('p', 'community-post-body', content));
+    if (content && content!==title.textContent) card.append(el('p','community-post-body',content));
     const imageUrl = post.imageUrl ? safeImage(post.imageUrl, document.baseURI) : '';
     if (imageUrl) {
       const photo = button('', 'community-photo', () => window.openImageModal(imageUrl));
@@ -531,85 +621,140 @@
       image.addEventListener('error', () => { photo.hidden = true; }, { once: true });
       photo.append(image); card.append(photo);
     }
-    const actions = el('div', 'community-actions');
-    let liked = localStorage.getItem(`like_${post.type}_${post.id}`) === 'true' || post.isLiked === true;
-    const like = button('', '', async () => {
-      if (like.disabled) return;
-      like.disabled = true;
-      try {
-        const next = await window.toggleLike(post.type, post.id);
-        if (next !== liked) post.likes = Math.max(0, (Number(post.likes) || 0) + (next ? 1 : -1));
-        liked = next; post.isLiked = next; syncPost(post); paintLike();
-      } catch { notify('좋아요를 처리하지 못했어요.'); }
-      finally { like.disabled = false; }
-    });
-    function paintLike() { like.textContent = `${liked ? '♥' : '♡'} ${post.likes || 0}`; like.setAttribute('aria-pressed', String(liked)); }
-    paintLike(); like.setAttribute('aria-label', '좋아요');
-    const comments = el('section', 'community-comments'); comments.id = 'community-detail-comments';
-    const commentHeading = el('h2'); commentHeading.id = 'community-detail-comment-heading';
-    comments.setAttribute('aria-labelledby', commentHeading.id);
-    const list = el('div');
-    state.activeCommentList = list;
-    const form = el('form', 'community-comment-form');
-    const writingAnswer = post.board === 'question' && isOperatorComment({ userId: window.getUserId() });
-    const label = el('label', '', writingAnswer ? '늘봄 답변 남기기' : '댓글 남기기 · 등록 시 30P');
-    const input = el('textarea'); input.maxLength = 200; input.placeholder = '나의 경험이나 응원을 남겨주세요.'; input.required = true;
-    if (writingAnswer) input.placeholder = '질문에 대한 늘봄 운영자 답변을 남겨주세요.';
-    input.id = 'community-detail-comment-input'; label.htmlFor = input.id;
-    const submitLabel = writingAnswer ? '답변 등록' : '댓글 등록';
-    const submit = el('button', '', submitLabel); submit.type = 'submit';
-    form.append(label, input, submit);
-    const paintCount = () => { commentHeading.textContent = post.board === 'question' ? '댓글로 이야기 이어가기' : `댓글 ${Number(post.commentCount) || 0}`; };
-    paintCount();
-    let submitting = false;
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const text = input.value.trim();
-      if (submitting || !text || text.length > 200) return;
-      submitting = true; submit.disabled = true; submit.textContent = '등록 중…';
-      try {
-        await window.addComment(post.type, post.id, text);
-        input.value = ''; post.commentCount = (Number(post.commentCount) || 0) + 1; syncPost(post); paintCount(); updatePoints();
-        notify('댓글이 등록되었습니다! +30P 적립 🎉', 'success');
-        await loadComments(post, list);
-        await refreshActivity();
-      } catch { notify('댓글을 등록하지 못했어요. 입력한 내용은 유지했어요.'); }
-      finally { submitting = false; submit.disabled = false; submit.textContent = submitLabel; }
-    });
-    comments.append(commentHeading, list, form); actions.append(like); card.append(actions);
-    if (post.board === 'question') {
-      const answers = el('section', 'community-operator-answers'); answers.id = 'community-operator-answers';
-      answers.setAttribute('aria-label', '늘봄 운영자 답변');
-      answers.append(el('p', 'community-answer-notice', '늘봄 답변을 확인하고 있어요…'));
-      card.append(answers);
-    }
-    card.append(comments);
-    loadComments(post, list);
+    card.append(reactions(post,true));
+    appendDiscussion(post,card);
     return card;
   }
 
-  function render() {
-    const feed = byId('community-feed');
-    if (!feed) return;
-    ensureActivityUser(); paintActivity();
-    const inActivity = state.view === 'activity';
-    for (const selector of ['.community-hero', '.community-filters', '.community-welcome', '.community-points']) listShell.querySelector(selector).hidden = inActivity;
-    byId('community-activity-panel').hidden = !inActivity;
-    const inQuestions = !inActivity && state.board === 'question';
-    byId('community-question-invite').hidden = !inQuestions;
-    listShell.querySelector('.community-welcome').hidden = inActivity || inQuestions;
-    byId('community-search-toggle').hidden = inQuestions;
-    if (inQuestions) {
-      byId('community-search-form').hidden = false;
-      byId('community-search-toggle').setAttribute('aria-expanded', 'true');
+  function appendDiscussion(post,card) {
+    if (post.poll) state.surveyThread = post.id;
+    const comments = el('section','community-comments');
+    comments.id='community-detail-comments';
+    const heading=el('h2','', '댓글 '+(Number(post.commentCount)||0));
+    heading.id='community-detail-comment-heading'; comments.setAttribute('aria-labelledby',heading.id);
+    const list=el('div'); state.activeCommentList=list;
+    const form=el('form','nb-comment-field');
+    const target=el('div','nb-target'); target.hidden=true;
+    const cancel=()=>{delete form.dataset.reply;target.hidden=true;};
+    target.append(el('span'),button('취소','nb-text',cancel));
+    const input=el('textarea'); input.id='community-detail-comment-input';
+    const operator=post.board==='question' && isOperatorComment({userId:window.getUserId()});
+    input.maxLength=200; input.rows=1; input.required=true;
+    input.placeholder=operator?'늘봄 답변을 남겨주세요':'댓글을 남겨주세요';
+    input.setAttribute('aria-label','댓글 입력');
+    const submit=el('button');submit.type='submit';submit.append(icon('arrow'));submit.setAttribute('aria-label','댓글 등록');
+    form.append(target,input,submit);
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const text=input.value.trim();
+      if (!text || submit.disabled || text.length>200) return;
+      submit.disabled=true; input.readOnly=true;
+      const uid=window.getUserId();
+      const marker='neulbom_point_action_'+uid+'_comment_free_'+post.id+'_'+uid;
+      const earnedBefore=localStorage.getItem(marker);
+      const replying=form.dataset.reply;
+      try {
+        await window.addComment('free',post.id,text,replying);
+      } catch {
+        notify('댓글을 등록하지 못했어요. 입력한 내용은 유지했어요.');
+        return;
+      } finally {submit.disabled=false;input.readOnly=false;}
+      cancel();input.value='';
+      post.commentCount=(Number(post.commentCount)||0)+1;syncPost(post); updatePoints();
+      const reward=!earnedBefore && localStorage.getItem(marker);
+      notify((replying?'답글':'댓글')+'을 남겼어요.'+(reward?' · +30P':''),'success');
+      if (list.isConnected && isCurrentThread(post)) await loadComments(post,list);
+      if (!post.poll) await refreshActivity();
+    });
+    comments.append(heading,list,form);
+    if (post.board==='question') {
+      const answers=el('section','community-operator-answers');answers.id='community-operator-answers';
+      answers.setAttribute('aria-label','늘봄 운영자 답변');
+      card.append(answers);
     }
-    byId('community-write-label').textContent = inQuestions ? '질문 남기기' : '글쓰기';
-    document.querySelectorAll('[data-community-board]').forEach(node => node.setAttribute('aria-pressed', String(node.dataset.communityBoard === state.board)));
-    byId('community-feed-title').textContent = inActivity ? (state.activityTab === 'posts' ? '내가 쓴 글' : '댓글 단 글') : state.board === 'all' ? '전체 이야기' : boards[state.board];
-    byId('community-practice-invite').hidden = inActivity || !['all', 'practice'].includes(state.board) || Boolean(state.query.trim());
-    if (!state.loaded) return;
-    const visible = select(inActivity ? mine()[state.activityTab] : state.posts, inActivity ? 'all' : state.board, state.query, state.sort);
+    card.append(comments);
+    loadComments(post,list);
+  }
+
+  function profileCard(uid, nickname, own) {
+    const profile = el('div','nb-profile');
+    const who = el('div');
+    const groups = own ? mine() : {posts:state.posts.filter(p=>p.userId===uid)};
+    who.append(el('h2','',nickname),el('p','','작성글 '+groups.posts.length+'개'+(own?' · 댓글 단 글 '+groups.comments.length+'개':'')));
+    profile.append(avatar(uid),who);
+    if (own) profile.append(button('새로고침','nb-text',refresh));
+    return profile;
+  }
+  function notices() {
+    const groups=mine();
+    const tracked=new Set([...groups.posts,...groups.comments].map(p=>p.id));
+    const messages=state.threadComments.filter(c=>tracked.has(c.postId) && c.userId!==state.activityUser)
+      .sort((a,b)=>timestamp(b.timestamp)-timestamp(a.timestamp));
+    return messages.map(c=>{
+      const p=state.posts.find(item=>item.id===c.postId);
+      const row=button('','nb-notice',()=>openPost(p));
+      const copy=el('div');
+      copy.append(el('strong','',nameOf(c)+'님의 댓글'),el('p','',c.text??c.content??''),el('small','',headlineOf(p)+' · '+timeText(c.timestamp)));
+      if (!state.readMarks[p.id]?.includes(c.id)) copy.prepend(el('span','community-new-comment','새 댓글'));
+      row.append(avatar(c.userId),copy);
+      return row;
+    });
+  }
+  function render() {
+    if (!listShell || state.view==='survey') return;
+    const feed = byId('community-feed');
+    ensureActivityUser(); paintActivity();
+    const home=state.view==='community', activity=state.view==='activity';
+    const names={community:'커뮤니티',activity:'내 활동',notice:'알림',author:'프로필'};
+    const heading=byId('community-title');
+    heading.textContent=names[state.view];
+    if (home) heading.prepend(graphic(leaf));
+    byId('community-activity-panel').hidden=!activity;
+    byId('community-profile').replaceChildren();
+    if (activity) byId('community-profile').append(profileCard(state.activityUser,localStorage.getItem('nickname')||'나',true));
+    listShell.querySelector('.community-welcome').hidden=!activity;
+    byId('community-boards').hidden=!home;
+    byId('community-sort').hidden=!home;
+    byId('floating-write-btn').hidden=!home;
+    byId('community-search-toggle').hidden=!home;
+    byId('community-notices').hidden=!home;
+    byId('community-activity-toggle').hidden=!home;
+    byId('community-search-form').hidden=!home || !state.search;
+    byId('community-search-toggle').setAttribute('aria-expanded',String(!!state.search));
+    byId('community-search-input').value=state.query;
+    byId('habit-salon-main-back-btn').setAttribute('aria-label',home?'홈으로 돌아가기':'이전 화면으로');
+    document.querySelectorAll('[data-community-board]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.communityBoard===state.board)));
+    for (const node of byId('community-sort').querySelectorAll('[data-sort]')) {
+      const chosen=node.dataset.sort===state.sort;
+      node.setAttribute('aria-pressed',String(chosen));
+      node.querySelector('svg')?.remove();
+      if (chosen) node.prepend(icon('check'));
+    }
+    const layout=byId('community-density');
+    layout.setAttribute('aria-label',state.compact?'자세히 보기':'간단히 보기');
+    layout.replaceChildren(icon(state.compact?'expanded':'compact'));
+    feed.classList.toggle('nb-compact',!!state.compact);
+    renderHot(home && !state.search && state.loaded && state.board==='all' && state.sort==='latest');
+    if(!state.loaded) return;
+    if (state.view==='notice') {
+      const rows=notices();
+      feed.replaceChildren(...rows);
+      if (!rows.length) feed.append(el('p','nb-blank',state.activityError?'알림을 불러오지 못했어요.':state.activityLoaded?'내가 참여한 글에 다른 사람이 댓글을 달면 여기에 표시돼요.':'알림을 불러오고 있어요…'));
+      return;
+    }
+    if (state.view==='author') {
+      const authorPosts=state.posts.filter(p=>p.userId===state.author);
+      feed.replaceChildren(profileCard(state.author,state.nickname,false),...authorPosts.map(postCard));
+      if (!authorPosts.length) feed.append(el('p','nb-blank','아직 작성한 글이 없어요.'));
+      return;
+    }
+    const all=activity ? mine()[state.activityTab] : state.sort==='own'?mine().posts:state.posts;
+    const visible=select(all,activity?'all':state.board,state.query,activity?'latest':state.sort);
     feed.replaceChildren(...(visible.length ? visible.map(postCard) : [emptyCard()]));
+  }
+
+  function sortBy(key) {
+    state.sort=key; render(); window.scrollTo(0,0);
   }
 
   async function refresh() {
@@ -622,7 +767,9 @@
     try {
       const [users] = await Promise.allSettled([window.loadUserPosts()]);
       if (request !== state.request) return;
-      state.posts = entries(users.status === 'fulfilled' ? users.value : []);
+      const all = users.status === 'fulfilled' ? users.value : [];
+      state.posts = entries(all);
+      state.pollIds = new Set(all.filter(isSurvey).map(p=>p.id));
       state.loaded = true;
       const error = users.status === 'rejected' || window.communityReadErrors?.posts;
       const status = byId('community-status');
@@ -636,105 +783,197 @@
     } finally { if (request === state.request) feed.setAttribute('aria-busy', 'false'); }
   }
 
+  const rootPath = {community:'#habit-salon',survey:'#health-survey',activity:'#habit-salon/activity',notice:'#habit-salon/notifications',author:'#habit-salon/author'};
+  function rememberPage() {
+    history.replaceState({...history.state,board:state.board,sort:state.sort,query:state.query,search:state.search,
+      communityListScroll:window.scrollY,activityTab:state.activityTab},'',location.href);
+  }
+  function navigate(view, extra={}, replace=false) {
+    if (!replace && !state.detailId && ['habit-salon','health-survey'].includes(history.state?.page)) rememberPage();
+    const path=rootPath[view]+(extra.pollId?'/'+encodeURIComponent(extra.pollId):'');
+    const page={page:view==='survey'?'health-survey':'habit-salon',communityView:view,...extra};
+    history[replace?'replaceState':'pushState'](page,'',path);
+    return showPage(page);
+  }
+  function paintNav() {
+    const nav=byId('social-nav');
+    nav.hidden=!!state.detailId || ['notice','author'].includes(state.view);
+    for (const item of nav.children) {
+      if(item.dataset.view===state.view) item.setAttribute('aria-current','page');
+      else item.removeAttribute('aria-current');
+    }
+  }
+  function leaveSurvey() {
+    window.HealthSurvey.close();
+    const host=byId('health-survey-main');
+    host.hidden=true;host.replaceChildren();
+    if(state.surveyThread) state.activeCommentList=null;
+    state.surveyThread=null;
+  }
+  function showPage(page) {
+    const view=page.communityView || 'community';
+    if (view!==state.view) document.querySelector('.salon-toast.success')?.remove();
+    const poll=view==='survey';
+    const previous=state.view;
+    const hadDetail=!!state.detailId;
+    leaveSurvey();
+    closeDetail();
+    state.view=view;
+    byId('main-section').style.display='none';
+    byId('habit-salon-main').style.display='block';
+    listShell.hidden=poll; paintNav();
+    if (poll) {
+      const host=byId('health-survey-main');host.hidden=false;
+      window.scrollTo(0,0);
+      window.HealthSurvey.open(host,page.pollId,{
+        icon,notify,thread:appendDiscussion,
+        unmountThread:()=>{ state.surveyThread=null;state.activeCommentList=null; },
+        route(id){
+          if(history.state?.page==='health-survey') history.replaceState({...history.state,pollId:id},'','#health-survey/'+encodeURIComponent(id));
+        }
+      }).catch(()=>notify('설문을 불러오지 못했어요. 다시 열어 주세요.'));
+      return;
+    }
+    state.author=page.author; state.nickname=page.nickname;
+    state.activityTab=['posts','comments','saved'].includes(page.activityTab)?page.activityTab:'posts';
+    state.board=page.board && page.board!=='all'?boardOf(page.board):'all';
+    state.sort=page.sort||'latest';state.search=!!page.search;state.query=page.query||'';
+    state.listScroll=page.communityListScroll||0;
+    render();updatePoints();
+    const post=page.communityPostId && state.posts.find(p=>p.id===page.communityPostId);
+    if (post) openPost(post,false);
+    else {
+      window.scrollTo(0,state.listScroll);
+      if (hadDetail) {
+        const row=[...byId('community-feed').children].find(n=>n.dataset.postId===state.returnPostId);
+        row?.querySelector('a')?.focus({preventScroll:true});
+      }
+    }
+    if (!state.loaded || previous==='survey' || Date.now()-state.lastRefresh>30000) return refresh();
+  }
+  function openHomeRoute(view, extra={}) {
+    window.initializeEventListeners();
+    window.pointsManager?.init().then(updatePoints).catch(()=>updatePoints());
+    return navigate(view,extra);
+  }
+
   window.Community = {
-    ...model,
+    ...model,refresh,
     async open(board) {
-      state.view = 'community'; closeDetail(false);
-      if (board) state.board = board === 'all' ? 'all' : boardOf(board);
-      byId('main-section').style.display = 'none';
-      byId('habit-salon-main').style.display = 'block';
-      render(); updatePoints();
-      await refresh();
+      window.initializeEventListeners();
+      return showPage({communityView:'community',board:board||'all'});
     },
-    refresh,
     openListedPost(id) {
-      const post = state.posts.find(item => item.id === id);
+      const post=state.posts.find(p=>p.id===id);
       if (post) openPost(post);
-      else notify('이 글을 열 수 없어요. 커뮤니티 목록에서 다른 이야기를 둘러보세요.', 'info');
+      else if (state.pollIds?.has(id) || /^neulbom-debate-/.test(id)) navigate('survey',{pollId:id});
+      else notify('이 글을 열 수 없어요.', 'info');
     },
     prepareWrite() {
-      if (state.view === 'activity') {
-        state.activityTab = 'posts';
-        history.replaceState({ ...history.state, activityTab: 'posts' }, '', location.href);
+      const chosen=state.nextBoard || (state.board==='all'?'talk':state.board);
+      const group=byId('community-post-choices');
+      function choose(key) {
+        byId('community-post-board').value=key;
+        for(const choice of group.children) choice.setAttribute('aria-pressed',String(choice.dataset.choice===key));
       }
-      const chosen = state.nextBoard || (state.board === 'all' ? 'talk' : state.board);
-      byId('community-post-board').value = boardOf(chosen);
-      state.nextBoard = null;
+      group.replaceChildren();
+      for(const [key,label] of Object.entries(boards)) {
+        const choice=button(label,'',()=>choose(key)); choice.dataset.choice=key;group.append(choice);
+      }
+      choose(boardOf(chosen));state.nextBoard=null;
     },
-    posted(board) {
-      if (state.board !== 'all') state.board = boardOf(board);
-      state.query = ''; byId('community-search-input').value = '';
-      byId('community-post-title').value = '';
-      render();
+    posted(board,id) {
+      byId('community-post-title').value='';
+      if (history.state?.page!=='write') { refresh(); return; }
+      state.afterWrite={id,board:boardOf(board)};
+      window.closeWriteModal();
     }
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    const root = byId('habit-salon-main');
-    listShell = root.querySelector('.community-shell');
-    detailShell = el('div', 'community-shell community-detail-shell');
-    detailShell.hidden = true; root.append(detailShell);
-    const topbarActions = el('div', 'community-topbar-actions');
-    const activityToggle = button('내 활동', 'community-activity-toggle', () => state.view === 'activity' ? history.back() : openActivity());
-    activityToggle.id = 'community-activity-toggle'; activityToggle.setAttribute('aria-pressed', 'false');
-    const activityBadge = el('span', 'community-activity-badge');
-    activityBadge.id = 'community-activity-badge'; activityBadge.hidden = true; activityBadge.setAttribute('aria-hidden', 'true');
-    activityToggle.append(activityBadge);
-    topbarActions.append(activityToggle, byId('community-search-toggle'));
-    listShell.querySelector('.community-topbar').append(topbarActions);
-    const activityPanel = el('section', 'community-activity-panel');
-    activityPanel.id = 'community-activity-panel'; activityPanel.hidden = true;
-    activityPanel.append(el('h1', '', '내 활동'), el('p', '', '내가 나눈 이야기와 새 댓글을 모아봐요.'));
-    const activityTabs = el('div', 'community-activity-tabs'); activityTabs.setAttribute('role', 'group'); activityTabs.setAttribute('aria-label', '내 활동 보기');
-    for (const kind of ['posts', 'comments']) {
-      const tab = button('', '', () => {
-        state.activityTab = kind;
-        history.replaceState({ ...history.state, activityTab: kind }, '', location.href);
-        render();
+    const root=byId('habit-salon-main');
+    listShell=byId('community-main');
+    detailShell=el('div','community-shell community-detail-shell');
+    detailShell.hidden=true;root.append(detailShell);
+    state.compact=readStored('neulbom_community_compact',false)===true;
+    byId('habit-salon-main-back-btn').append(icon('back'));
+    byId('community-search-toggle').append(icon('search'));
+    byId('community-notices').prepend(icon('bell'));
+    byId('community-notices').onclick=()=>navigate('notice');
+    byId('community-activity-toggle').onclick=()=>navigate('activity',{returnToFeed:true});
+    byId('floating-write-btn').prepend(icon('pen'));
+    byId('floating-write-btn').onclick=()=>write(state.board);
+    for(const [view,key,label] of [['community','talk','커뮤니티'],['survey','vote','건강설문'],['activity','user','내 활동']]) {
+      const item=button(label,'',()=>{
+        if (state.view===view) {window.scrollTo(0,0);return;}
+        if (history.state?.returnToFeed && view==='community') { history.back(); return; }
+        navigate(view,{},true);
       });
-      tab.id = `community-activity-${kind}`; activityTabs.append(tab);
+      item.dataset.view=view;item.prepend(icon(key));byId('social-nav').append(item);
     }
-    const activityStatus = el('p', 'community-activity-status'); activityStatus.id = 'community-activity-status'; activityStatus.hidden = true; activityStatus.setAttribute('role', 'status');
-    activityPanel.append(activityTabs, activityStatus, button('새로고침', 'community-activity-refresh', refresh));
-    listShell.querySelector('.community-topbar').after(activityPanel);
+    for (const [key,label] of Object.entries({all:'전체',...boards})) {
+      const tab=button(label,'',()=>{state.board=key;sortBy('latest');});
+      tab.dataset.communityBoard=key;byId('community-boards').append(tab);
+    }
+    for (const kind of ['posts','comments','saved']) {
+      const tab=button('','',()=>{
+        state.activityTab=kind;rememberPage();render();
+      });
+      tab.id='community-activity-'+kind;byId('community-activity-tabs').append(tab);
+    }
+    for(const node of byId('community-sort').querySelectorAll('[data-sort]')) node.onclick=()=>sortBy(node.dataset.sort);
+    byId('community-density').onclick=()=>{
+      state.compact=!state.compact;storeLocal('neulbom_community_compact',state.compact);render();
+    };
+    byId('habit-salon-enter-btn').onclick=()=>openHomeRoute('community');
+    byId('home-vote').onclick=()=>openHomeRoute('survey');
+    byId('home-featured-debate').onclick=event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+      event.preventDefault();openHomeRoute('survey',{pollId:event.currentTarget.hash.split('/')[1]});
+    };
     const observeVisibility = () => document.body.classList.toggle('community-active', root.style.display !== 'none');
     new MutationObserver(observeVisibility).observe(root, { attributes: true, attributeFilter: ['style'] });
     observeVisibility();
-    document.querySelectorAll('[data-community-board]').forEach(node => node.addEventListener('click', () => { state.board = node.dataset.communityBoard; render(); }));
-    byId('community-sort').addEventListener('change', event => { state.sort = event.target.value; render(); });
-    byId('community-search-toggle').addEventListener('click', () => {
-      const form = byId('community-search-form'); form.hidden = !form.hidden;
-      byId('community-search-toggle').setAttribute('aria-expanded', String(!form.hidden));
-      if (!form.hidden) byId('community-search-input').focus();
-      else { state.query = ''; byId('community-search-input').value = ''; render(); }
-    });
-    byId('community-search-form').addEventListener('submit', event => event.preventDefault());
-    byId('community-search-input').addEventListener('input', event => { state.query = event.target.value; render(); });
-    byId('community-practice-write').addEventListener('click', () => write('practice'));
+    byId('community-search-toggle').onclick=()=>{
+      state.search=!state.search;state.query='';render();
+      if(state.search) byId('community-search-input').focus();
+    };
+    byId('community-search-form').onsubmit=e=>e.preventDefault();
+    byId('community-search-input').oninput=e=>{state.query=e.target.value;render();};
     byId('community-brand-link').addEventListener('click', () => window.openBrandStoryPage());
     byId('community-questions-link').addEventListener('click', () => window.openQuestionPage());
     byId('community-exchange').addEventListener('click', () => window.requestExchange());
     window.addEventListener('pointsChanged', updatePoints);
     window.addEventListener('pointsUpdated', updatePoints);
     window.addEventListener('storage', event => { if (event.key === 'points') updatePoints(); });
-    window.addEventListener('online', () => { if (root.style.display !== 'none') refresh(); });
-    window.addEventListener('popstate', event => {
-      if (state.manageDialog && !state.manageDialog.busy) state.manageDialog.node.close();
-      if (byId('image-modal').classList.contains('active')) window.closeImageModal();
-      if (event.state?.page === 'habit-salon') {
-        const wasDetail = Boolean(state.detailId);
-        state.view = event.state.communityView === 'activity' ? 'activity' : 'community';
-        state.activityTab = event.state.activityTab === 'comments' ? 'comments' : 'posts';
-        state.listScroll = event.state.communityListScroll ?? state.listScroll;
-        const post = state.posts.find(item => item.id === event.state.communityPostId);
-        if (post) openPost(post, false);
-        else closeDetail();
-        render(); updatePoints();
-        if (!post && !wasDetail) requestAnimationFrame(() => window.scrollTo(0, event.state.communityListScroll || 0));
-      } else closeDetail(false);
+    window.addEventListener('online', () => {
+      if(root.style.display==='none') return;
+      if(state.view==='survey') showPage(history.state);
+      else refresh();
+    });
+    window.addEventListener('popstate',event=>{
+      if(state.manageDialog && !state.manageDialog.busy) state.manageDialog.node.close();
+      if(byId('image-modal').classList.contains('active')) window.closeImageModal();
+      if (['habit-salon','health-survey'].includes(event.state?.page)) {
+        if (state.afterWrite) {
+          const {id,board}=state.afterWrite;
+          state.afterWrite=null;
+          history.replaceState({page:'habit-salon',board},'','#habit-salon');
+          state.lastRefresh=0;
+          Promise.resolve(showPage(history.state)).then(()=>{
+            if (location.hash!=='#habit-salon' || state.detailId || state.board!==board || state.search) return;
+            const post=state.posts.find(p=>p.id===id);
+            if (post) openPost(post);
+          });
+        } else showPage(event.state);
+      } else {
+        state.afterWrite=false;
+        if (state.view==='survey') leaveSurvey();
+        closeDetail();
+      }
     });
     const refreshWhenVisible = () => {
-      if (!document.hidden && !state.manageDialog && root.style.display !== 'none' && !byId('free-write-fullscreen').classList.contains('active') && Date.now() - state.lastRefresh > 30000) refresh();
+      if (state.view!=='survey' && !document.hidden && !state.manageDialog && root.style.display !== 'none' && !byId('free-write-fullscreen').classList.contains('active') && Date.now() - state.lastRefresh > 30000) refresh();
     };
     window.setInterval(refreshWhenVisible, 60000);
     window.addEventListener('focus', refreshWhenVisible);
@@ -771,15 +1010,29 @@
       else if (byId('free-write-fullscreen').classList.contains('active')) window.closeWriteModal();
       else history.back();
     }, true);
-    if (location.hash === '#habit-salon' || location.hash === '#habit-salon/activity' || location.hash.startsWith('#habit-salon/post/')) {
-      const requestedActivity = location.hash === '#habit-salon/activity';
-      let requestedPost;
-      try { requestedPost = decodeURIComponent(location.hash.split('/post/')[1] || ''); } catch { requestedPost = ''; }
-      history.replaceState({ page: 'habit-salon' }, '', '#habit-salon');
-      window.initHabitSalon().then(() => {
-        if (requestedActivity) openActivity();
-        if (requestedPost && location.hash === '#habit-salon') window.Community.openListedPost(requestedPost);
-      });
+    function handleLink() {
+      const hash=location.hash;
+      if (!/^#(habit-salon|health-survey)(\/|$)/.test(hash)) return;
+      let id;
+      try { id=decodeURIComponent(hash.split('/').at(-1)); } catch { id=''; }
+      // Give direct and legacy links an in-app return destination.
+      history.replaceState({page:'main'},'',location.pathname+location.search);
+      if(hash.startsWith('#health-survey') || (hash.startsWith('#habit-salon/post/') && /^neulbom-debate-/.test(id))) {
+        openHomeRoute('survey',{pollId:hash==='#health-survey'?'':id});
+      } else {
+        const view=hash==='#habit-salon/activity'?'activity':hash==='#habit-salon/notifications'?'notice':'community';
+        const pending=openHomeRoute(view);
+        if(hash.startsWith('#habit-salon/post/')) {
+          const current=state.request;
+          Promise.resolve(pending).then(()=>{
+            if(location.hash==='#habit-salon' && current===state.request) window.Community.openListedPost(id);
+          });
+        }
+      }
     }
+    window.addEventListener('hashchange',()=>{
+      if (!history.state?.page) handleLink();
+    });
+    handleLink();
   });
 })();
