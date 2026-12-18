@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+:root{--ink:#17372f;--green:#087553;--muted:#576e65;--milk:#f6f8f7}
+[hidden]{display:none!important}
+body{margin:0 auto;max-width:620px;min-height:100vh;background:var(--milk);color:var(--ink);font:500 16px/1.5 'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;min-width:0}
+button,a,select{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{text-decoration:none;color:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible,.search:focus-within{outline:3px solid #209166;outline-offset:2px}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.9;flex:none}
+header,.row,.search,.icon,#groups{display:flex;align-items:center}
+header{position:sticky;z-index:3;top:0;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:var(--milk)}
+.icon{width:44px;height:44px;justify-content:center;border-radius:50%;padding:0}
+h1,h2,p{margin:0}
+h1{font-size:22px;font-weight:850;flex:1}
+h2{font-size:18px}
+main{padding:4px 16px calc(26px + env(safe-area-inset-bottom))}
+#hero{position:relative;background:#e2edda;overflow:hidden;border-radius:24px;isolation:isolate}
+#hero[data-tone="1"]{background:#f4e7d4}
+#hero[data-tone="2"]{background:#f7e5d6}
+#pick{display:flex;align-items:center;min-height:clamp(192px,52vw,246px);padding:22px 0 22px 6%;outline-offset:-4px}
+#pick>span{width:47.5%;display:grid;gap:9px;justify-items:start}
+#pick small{font-size:13px;color:#33614b;font-weight:780}
+#pick b{font-size:clamp(21px,5.9vw,30px);letter-spacing:-.055em;line-height:1.24;white-space:pre-line}
+#pick-price{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:800}
+#pick img{position:absolute;top:0;right:0;width:52%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 33%)}
+#next{position:absolute;bottom:12px;right:12px;color:white;font-size:13px;background:#132c23c9;padding:8px 12px;border-radius:20px;font-variant-numeric:tabular-nums}
+.search{margin:20px 0 12px;gap:8px;padding:0 15px;background:#fff;box-shadow:0 0 0 1px #e1e9e4;border-radius:15px;color:var(--muted)}
+.search input{flex:1;height:47px;outline:none;color:var(--ink)}
+#groups{flex-wrap:wrap;gap:6px;padding:3px 0}
+#groups button{padding:9px 14px;font-size:14px;background:white;border-radius:24px;font-weight:700;border:1px solid #dde7e1}
+#groups button[aria-pressed=true],#retry,#reset{color:white;background:var(--green);border-color:var(--green)}
+.row{justify-content:space-between;margin:17px 0 11px}
+select{font-size:14px;color:var(--muted);padding:8px 0}
+#items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:23px 14px}
+article{position:relative}
+article a{display:block}
+.photo{aspect-ratio:1;background:#e9eee7;overflow:hidden;position:relative;border-radius:18px;display:grid;place-items:center;color:var(--muted)}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .24s}
+.photo em{position:absolute;inset:0;background:#112a2085;display:grid;place-items:center;color:white;font-size:18px;font-weight:700;font-style:normal}
+article h3{font-size:15px;margin:9px 2px 3px;line-height:1.38;font-weight:600}
+article strong{font-size:19px;margin:0 2px;letter-spacing:-.03em}
+article button{position:absolute;top:6px;right:6px;background:#ffffffef;box-shadow:0 2px 10px #102b1d17;width:39px!important;height:39px!important}
+article svg{width:20px;height:20px}
+.icon[aria-pressed=true] svg{color:#d24e48;fill:currentColor}
+#status,#empty,#fallback,#more{display:block;text-align:center;padding:28px 4px 12px}
+#retry,#reset,#fallback a{font-size:15px;padding:11px 18px;border-radius:12px;display:inline-block;margin-top:10px}
+footer{border-top:1px solid #dee7e1;padding-top:18px;margin-top:32px;color:var(--muted);font-size:13px}
+footer a{display:inline-block;margin-top:12px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:395px){#groups button{padding:9px 11px;font-size:13px}#items{gap:18px 10px}}
+@media(max-width:362px){#groups{gap:4px}#groups button{padding:10px 7px;font-size:12px}#pick b{font-size:19px}}
+@media(prefers-reduced-motion:no-preference){
+  #hero img,article{animation:appear .28s ease-out}
+  button:active{transform:scale(.94)}
+  article a:active img{transform:scale(1.035)}
+  @keyframes appear{from{opacity:.5;transform:translateY(4px)}}
+}
+@media(hover:hover){article a:hover img{transform:scale(1.04)}}

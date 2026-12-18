@@ -107,12 +107,7 @@ body.neulbom-home.home-active .home-container {
 .home-dashboard #install-banner { border:0; border-radius:20px; background:#e3f4e9; }
 .home-dashboard .install-banner-inner { max-width:none; }
 
-#home-market { margin-top:24px; }
-.nb-stock { display:flex; gap:13px; overflow-x:auto; padding:12px 0; scroll-snap-type:x proximity; }
-.nb-stock a { flex:0 0 148px; scroll-snap-align:start; background:white; border-radius:14px; overflow:hidden; color:var(--ink); text-decoration:none; font-size:14px; }
-.nb-stock img { width:100%; aspect-ratio:1; object-fit:cover; }
-.nb-stock span, .nb-stock strong { display:block; padding:6px 10px; }
-.nb-stock strong { padding-bottom:12px; }
+
 
 @media (min-width:780px) {
   body.neulbom-home.home-active .home-container { max-width:1020px; padding:18px 32px 56px; }

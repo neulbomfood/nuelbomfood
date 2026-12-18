@@ -110,39 +110,4 @@
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updateToday(); });
 
-  // Preview is opt-in until the merchant authorizes installation. Never interrupt the current shop link.
-  async function previewStore() {
-    const response = await fetch('https://asia-northeast3-neulbom-healt-quiz.cloudfunctions.net/cafe24Catalog',
-      { credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
-    if (!response.ok) return;
-    const result = await response.json();
-    if (!Array.isArray(result?.products)) return;
-    const stock = el('.nb-stock');
-    for (const item of result.products) {
-      if (!Number.isSafeInteger(item?.id) || item.id < 1 || typeof item.name !== 'string' ||
-        !Number.isSafeInteger(item.price) || item.price < 0 || typeof item.soldOut !== 'boolean') continue;
-      const link = document.createElement('a');
-      link.href = 'https://bj0277.cafe24.com/product/detail.html?product_no=' + item.id;
-      link.rel = 'noopener noreferrer';
-      if (item.image && /^https:\/\/(?:[a-z0-9-]+\.)*cafe24(?:img|cdn|shop)?\.com\//i.test(item.image)) {
-        const photo = document.createElement('img');
-        photo.alt = '';
-        photo.loading = 'lazy';
-        photo.src = item.image;
-        link.append(photo);
-      }
-      const name = document.createElement('span'), price = document.createElement('strong');
-      name.textContent = item.name;
-      price.textContent = item.soldOut ? '품절' : format.format(item.price) + '원';
-      link.append(name,price);
-      stock.append(link);
-    }
-    if (!stock.childElementCount) return;
-    el('#home-market').hidden = false;
-    el('#home-mall').addEventListener('click', e => {
-      e.preventDefault();
-      el('#home-market').scrollIntoView({block:'start'});
-    });
-  }
-  if (new URLSearchParams(location.search).get('mall') === 'preview') previewStore().catch(() => {});
 })();
