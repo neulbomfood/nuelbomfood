@@ -5,60 +5,103 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#28674e">
   <title>퀴즈 풀기 - 늘봄 건강 퀴즈</title>
-  <link rel="stylesheet" href="css/quiz-mobile.css?v=20261110-mobile1">
+  <link rel="stylesheet" href="css/quiz-mobile.css?v=quiz-art-1">
 </head>
 <body class="quiz-page">
-  <div class="quiz-shell">
-    <header class="quiz-topbar">
-      <div class="quiz-heading">
-        <button type="button" class="quiz-back" onclick="goHome()" aria-label="홈으로 돌아가기">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" /></svg>
-        </button>
-        <h1>건강 퀴즈</h1>
+<div id="nb-quiz-play">
+  <div class="nb-game">
+    <header class="nb-top">
+      <button type="button" class="nb-ic quiz-back" onclick="goHome()" aria-label="홈으로 돌아가기"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h1><svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="#9BC94C" d="M2.1 9.2C12 10 18.4 15 17.9 26.5 6.9 26.5 1.8 19.9 2.1 9.2Z"/>
+        <path fill="currentColor" d="M15.7 28.8C13 14.2 20 6.3 34 4.1c.6 14.7-4.7 22-18.3 24.7Z"/>
+        <path d="M15.6 30.2Q18.2 20.3 27.5 11.6" stroke="var(--nb-paper)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>늘봄 건강퀴즈</h1>
+      <div class="nb-wallet quiz-balance" role="group" aria-label="보유 포인트">
+        <span class="nb-coin" aria-hidden="true">P</span><strong id="points">0</strong><span>P</span>
       </div>
-      <div class="quiz-balance" aria-label="보유 포인트">
-        <span id="points">0</span><span class="quiz-point-unit">P</span>
+      <button type="button" id="nb-prefs" class="nb-ic" aria-label="효과 설정" aria-controls="nb-config" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+      </button>
+      <div id="nb-config" hidden>
+        <div class="nb-conf-head"><strong>효과 설정</strong><button class="nb-ic" aria-label="설정 닫기" type="button" id="nb-close"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+        <label>효과음<input type="checkbox" id="nb-sound" checked></label>
+        <label>진동<small id="nb-vibe-info"></small><input type="checkbox" id="nb-vibe" checked></label>
+        <label>움직임 줄이기<input type="checkbox" id="nb-calm"></label>
+
       </div>
     </header>
-
-    <main class="quiz-main">
-      <section id="quiz-box" aria-labelledby="question">
-        <div id="loading" class="loading" role="status" style="display:none;">
-          <span class="loading-spinner" aria-hidden="true"></span>문제를 불러오고 있어요
+    <div class="nb-stats" role="group" aria-label="퀴즈 기록">
+      <div id="nb-firestat">
+        <svg class="nb-fire" width="23" height="25" viewBox="0 0 28 32" aria-hidden="true">
+          <defs><linearGradient id="nb-flame" x1="0" x2=".35" y1="1" y2="0"><stop stop-color="#F85126"/><stop offset=".62" stop-color="#FF872C"/><stop offset="1" stop-color="#FFBD3E"/></linearGradient></defs>
+          <path fill="url(#nb-flame)" d="M14 30C5 30 1 24 2.2 16.3q.6-3.6 4.5-7.9-.1 3.5 2 5c1.8-3.2 4.7-6.6 3-13 5.7 2.9 9.6 8.7 9 14.6q2.1-1.4 3.2-4.4C29.8 23.4 22 30 14 30Z"/>
+          <path fill="#FFE979" d="M14 30c-4.6-.3-7.4-3.9-5-9 1 1.4 1.7 1.7 2.5 1.8q3.2-3.6 2.8-8.6c6.3 6.1 8.1 14.1-.3 15.8Z"/>
+        </svg>
+        <span>연속 <b id="nb-streak">0</b>회</span>
+      </div>
+      <div>
+        <svg width="22" height="23" viewBox="0 0 26 27" fill="none" aria-hidden="true"><rect x="3" y="4" rx="5" width="20" height="21" fill="#30AB7C"/><path d="M3 11V9a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v2" fill="#88D3A9"/><path d="M8.5 2.6v4m9-4v4" stroke="#167853" stroke-width="2.8" stroke-linecap="round"/><path d="m9 17 2.7 2.7 5.6-5.5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>오늘 <b id="nb-done">0</b>문제</span>
+      </div>
+      <div id="nb-highstat">
+        <svg width="23" height="24" viewBox="0 0 27 28" fill="none" aria-hidden="true"><path d="M9 5H2.5Q2 14 10 14M19 5h5.5q.5 9-7.5 9" stroke="#EFA024" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.8 16h3.5v4q0 2 3.8 3h-11q3.7-1.1 3.7-3Z" fill="#E49A22"/><rect x="6" y="22" width="15" height="3.6" rx="1.8" fill="#EFA831"/><path d="M6 3q0-1 1-1h13q1 0 1 1 0 15-7.5 15T6 3" fill="#FFCA41"/><path d="M6 3q0-1 1-1h6.5v16Q6 18 6 3" fill="#FFDC67"/><path fill="#FFFCDB" d="m13.5 5 1.2 2.4 2.6.4-1.9 1.8.5 2.7-2.4-1.2-2.4 1.2.5-2.7-1.9-1.8 2.6-.4Z"/></svg>
+        <span>최고 <b id="nb-best">0</b>회</span>
+      </div>
+    </div>
+    <main class="nb-main">
+      <section id="quiz-box" aria-busy="true" aria-labelledby="question">
+      <div id="loading" role="status">문제를 불러오고 있어요</div>
+      <div class="nb-hero question-card" aria-label="건강퀴즈 문제">
+        <svg class="nb-scene" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="nb-hill" x1=".4" y1=".1" x2=".9" y2=".9"><stop stop-color="#449E67"/><stop offset="1" stop-color="#15634F"/></linearGradient>
+            <linearGradient id="nb-blade" x1="0" y1="0" x2="1" y2=".4"><stop stop-color="#A9D451"/><stop offset=".5" stop-color="#70B957"/><stop offset="1" stop-color="#298661"/></linearGradient>
+            <path id="nb-twinkle" fill="currentColor" d="M0-8C1.4-2 1.7-1.7 7 0 1.7 1.5 1 2 0 8-1 2-1.7 1.5-7 0-1.7-1.7-1.4-2 0-8"/>
+          </defs>
+          <path fill="#68BE78" opacity=".19" d="M50 205C150 150 188 190 261 145Q343 98 403 81V205Z"/>
+          <path fill="url(#nb-hill)" opacity=".58" d="M80 207q40-27 104-32c96-6 122-69 221-65v97Z"/>
+          <path fill="#064733" opacity=".5" d="M-5 177c90-17 109 13 216 10 91-2 108-40 194-47v67H-5Z"/>
+          <path d="M-1 160Q107 195 217 179Q342 162 410 120" fill="none" stroke="#D7E8A3" stroke-width=".85" opacity=".25"/>
+          <g fill="url(#nb-blade)" opacity=".5"><path d="M403 78q-39-21-31-54c26 12 31 40 31 54Z"/><path d="M393 48q0-32 14-44v36Z"/><path d="M402 98q-37 1-48-23 31-2 48 23Z"/></g>
+          <g fill="#9BE3A3" opacity=".27"><circle cx="303" cy="58" r="2"/><circle cx="232" cy="161" r="2"/><circle cx="263" cy="20" r="2.4"/><circle cx="364" cy="173" r="1.8"/><circle cx="279" cy="187" r="1.6"/></g>
+          <g color="#EFF8A2"><use href="#nb-twinkle" x="265" y="42" class="nb-spark"/><use href="#nb-twinkle" x="369" y="87" class="nb-spark"/><use href="#nb-twinkle" x="271" y="165" class="nb-spark"/><use href="#nb-twinkle" x="352" y="28" class="nb-spark"/></g>
+        </svg>
+        <div class="nb-copy"><div class="nb-meta"><b id="nb-num">Q.01</b><span id="nb-topic">건강 상식</span></div>
+          <h3 id="question" tabindex="-1" aria-live="polite"></h3>
         </div>
-        <div class="question-card">
-          <div class="question-eyebrow">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 4.5C10 2 4 6 4 12c0 4 3 7 7 7 6 0 10-6 8.5-14.5Z"/><path d="M4 21 15 10M9 16v-5M9 16h5"/></svg>
-            <span>건강 상식</span>
-          </div>
-          <h2 id="question" tabindex="-1">문제를 불러오고 있어요</h2>
+        <svg class="nb-illus" aria-hidden="true" viewBox="0 0 180 178">
+          <defs>
+            <linearGradient id="nb-cup" x1=".04" y1=".1" x2=".98" y2=".48"><stop stop-color="#EDEADA"/><stop offset=".17" stop-color="#FFFDF3"/><stop offset=".49" stop-color="#F4F0DB"/><stop offset=".79" stop-color="#DAD9B9"/><stop offset="1" stop-color="#A6B899"/></linearGradient>
+            <linearGradient id="nb-tea" x1=".13" x2=".88" y1="1" y2="0"><stop stop-color="#F3AE45"/><stop offset=".43" stop-color="#BE651A"/><stop offset="1" stop-color="#76320E"/></linearGradient>
+            <linearGradient id="nb-leaf" x1="0" y1=".1" x2=".85" y2=".78"><stop stop-color="#EDF58D"/><stop offset=".43" stop-color="#A2D444"/><stop offset="1" stop-color="#37893B"/></linearGradient>
+            <linearGradient id="nb-gold" x1=".18" y1="0" x2=".8" y2="1"><stop stop-color="#FFF6A8"/><stop offset=".4" stop-color="#FFDB57"/><stop offset="1" stop-color="#F49926"/></linearGradient>
+            <linearGradient id="nb-tangerine" x1=".15" y1="0" x2="1" y2=".72"><stop stop-color="#FFBB6F"/><stop offset=".42" stop-color="#FF8350"/><stop offset="1" stop-color="#D33429"/></linearGradient>
+            <linearGradient id="nb-mint" x1=".95" y1=".9" x2=".2" y2="0"><stop stop-color="#238663"/><stop offset=".5" stop-color="#63C294"/><stop offset="1" stop-color="#B6F3B4"/></linearGradient>
+            <linearGradient id="nb-glass" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#CEE5FF"/><stop offset=".5" stop-color="#97C7ED"/><stop offset="1" stop-color="#83A8C5"/></linearGradient>
+            <linearGradient id="nb-pink" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#ffc6ae"/><stop offset="1" stop-color="#e46476"/></linearGradient>
+            <linearGradient id="nb-plum" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#907598"/><stop offset="1" stop-color="#463953"/></linearGradient>
+            <linearGradient id="nb-wood" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#e9b872"/><stop offset="1" stop-color="#965327"/></linearGradient>
+            <radialGradient id="nb-shadow"><stop stop-color="#002519" stop-opacity=".74"/><stop offset="1" stop-color="#002519" stop-opacity="0"/></radialGradient>
+            <g id="nb-twig"><path d="M0 1C-21-24-4-45 7-51 16-29 19-17 0 1" fill="url(#nb-leaf)"/><path d="M-1 2Q3-11 6-41" fill="none" stroke="#498E3F" stroke-width="1.7" opacity=".7" stroke-linecap="round"/></g>
+          </defs>
+          <ellipse cx="90" cy="154" rx="86" ry="15" fill="url(#nb-shadow)"/>
+
+          <g class="nb-drawing"></g>
+        </svg>
+      </div>
+      <ul id="answers" class="nb-choices" aria-label="답 선택"></ul>
+      <div class="nb-rules" id="answer-hint"><span>정답 <b>+15P</b></span><i></i><span>오답 <b>−5P</b></span></div>
+      <section id="explanation-popup" hidden>
+        <div class="nb-review-head">
+          <strong id="popup-result"></strong><span id="popup-points"></span>
+          <span id="nb-record"></span>
         </div>
-
-        <ul id="answers" aria-label="답 선택"></ul>
-        <p id="answer-hint" class="answer-hint">답을 골라보세요</p>
-
-        <section id="explanation-popup" class="quiz-feedback" aria-live="polite" aria-atomic="true" hidden>
-          <div class="feedback-heading">
-            <span id="popup-emoji" class="feedback-icon" aria-hidden="true"></span>
-            <h3 id="popup-result"></h3>
-            <span id="popup-points" class="feedback-points"></span>
-          </div>
-          <p id="popup-answer" class="feedback-answer" hidden></p>
-          <p id="popup-explanation" class="feedback-explanation"></p>
-        </section>
-
-        <div id="quiz-actions" class="quiz-actions" hidden>
-          <button id="next-question" type="button" class="primary-button" onclick="nextQuestion()" disabled>
-            다음 문제
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </button>
-        </div>
-
-        <div hidden aria-hidden="true">
-          <span id="progress-text"></span><span id="progress-fill"></span>
-          <div id="timer-bar"><div id="timer-fill"></div></div>
-          <div id="explanation"></div>
-        </div>
+        <p id="popup-explanation"></p>
+      </section>
+      <div id="quiz-actions" hidden>
+        <button type="button" id="next-question" onclick="nextQuestion()" disabled>다음 문제<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+      </div>
       </section>
 
       <section id="quiz-complete" class="quiz-complete" style="display:none;" aria-labelledby="complete-title">
@@ -74,10 +117,16 @@
         <button type="button" onclick="goHome()" class="secondary-button">홈으로 돌아가기</button>
       </section>
     </main>
+    <div class="nb-effects" aria-hidden="true"></div>
+    <div id="nb-callout" hidden aria-hidden="true"></div>
+    <div id="nb-live" aria-atomic="true" aria-live="polite" role="status"></div>
+  </div>
   </div>
 
   <script src="js/home-quiz.js?v=20261210-discovery"></script>
-  <script src="script.js?v=20261210-discovery"></script>
+  <script src="js/quiz-art.js?v=quiz-art-1"></script>
+  <script src="js/quiz-play.js?v=quiz-art-1"></script>
+  <script src="script.js?v=quiz-art-1"></script>
   <script type="module" async src="js/quiz-points.js?v=20261124-resume"></script>
 </body>
 </html>

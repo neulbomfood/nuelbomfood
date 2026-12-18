@@ -107,8 +107,8 @@ window.pointsManager = {
     pointsElements.forEach(selector => {
       const element = document.querySelector(selector);
       if (element) {
-        if (selector === '#points') {
-          element.textContent = this.currentPoints;
+        if (selector === '#points' && element.closest('.quiz-balance')) {
+          element.textContent = this.currentPoints.toLocaleString('ko-KR');
         } else {
           element.textContent = this.currentPoints;
         }
@@ -178,40 +178,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 let currentIndex = 0;
 let points = parseInt(localStorage.getItem('points')) || 0;
 let questions = [];
-let usedQuestions = new Set(); // 풀었던 문제들을 기록할 Set
 let allQuestions = []; // 전체 문제 풀을 저장할 배열
-let timer;
-let timeLeft = 15;
 let isAnswering = false;
 let answerReady = false;
 let startTime;
 let correctAnswers = 0;
-
-// 효과음 초기화
-const soundClick = new Audio('assets/sounds/click.mp3');
-const soundCorrect = new Audio('assets/sounds/correct.mp3');
-const soundWrong = new Audio('assets/sounds/wrong.mp3');
-
-// 사용자 상호작용 후 효과음 활성화
-// document.body.addEventListener('click', () => {
-//   soundClick.play().catch(() => {}); // 보안 정책 우회
-// }, { once: true });
-
-// 응원 메시지 목록
-const feedbackTexts = {
-  correct: [
-    "정답이에요! +15점 적립 🎯",
-    "좋은 선택이에요! 건강 지식이 쌓여가요 ✨",
-    "완벽해요! 오늘도 건강한 선택 💚",
-    "정답입니다! 건강 루틴이 만들어지고 있어요 🌱"
-  ],
-  wrong: [
-    "조금 아쉽지만 괜찮아요! -5점 😅 다음엔 꼭 맞힐 수 있어요",
-    "틀렸지만 배우는 과정이에요! 함께 성장해요 💪",
-    "아쉽네요, 하지만 도전하는 당신이 멋져요 ✨",
-    "괜찮아요, 틀린 문제는 더 오래 기억된답니다 💡"
-  ]
-};
 
 // 유튜브 영상 시청 완료 시 50P 지급 기능
 let ytPlayer = null;
@@ -318,236 +289,77 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 현재 페이지가 quiz.html인 경우에만 퀴즈 관련 코드 실행
   if (window.location.pathname.includes('quiz.html')) {
     startTime = Date.now();
-    showLoading(true);
-    
-    Promise.all([
-      fetch("health_quiz_set_all.json").then(res => res.json()),
-      fetch("quiz1.json").then(res => res.json()),
-      fetch("quiz2.json").then(res => res.json()),
-      fetch("quiz3.json").then(res => res.json())
-    ])
-    .then(([allList, quiz1List, quiz2List, quiz3List]) => {
-      const merged = [...allList, ...quiz1List, ...quiz2List, ...quiz3List];
-      const uniqueQuestions = Array.from(new Map(merged.map(q => [q.question, q])).values());
-      allQuestions = uniqueQuestions.sort(() => Math.random() - 0.5);
-      window.HomeQuiz?.openIn(allQuestions);
-      questions = allQuestions;
-      showLoading(false);
+    try {
+      if (!window.QuizPlay) throw new Error('Quiz interface unavailable');
+      const files = ['health_quiz_set_all.json', 'quiz1.json', 'quiz2.json', 'quiz3.json'];
+      const pages = await Promise.all(files.map(async file => {
+        const response = await fetch(file);
+        if (!response.ok) throw new Error(file + ' ' + response.status);
+        return response.json();
+      }));
+      allQuestions = [...new Map(pages.flat().map(q => [q.question, q])).values()];
+      if (!allQuestions.length) throw new Error('Empty quiz');
+      selectNewQuestions();
+      window.HomeQuiz?.openIn(questions);
       showQuestion();
-      updatePoints();
-      updateProgress();
-    });
+      document.getElementById('loading').hidden = true;
+      document.getElementById('quiz-box').removeAttribute('aria-busy');
+    } catch (error) {
+      console.error('퀴즈를 불러올 수 없습니다.', error);
+      const status = document.getElementById('loading');
+      status.textContent = '문제를 불러오지 못했어요.';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = '다시 시도';
+      retry.onclick = () => location.reload();
+      status.append(retry);
+    }
   }
 
   // 유튜브 영상 리스트는 숏츠 버튼 클릭 시에만 로딩
   // loadVideoList();
 });
 
-function showLoading(show) {
-  const loading = document.getElementById('loading');
-  const quizContent = document.getElementById('quiz-box').children;
-  
-  loading.style.display = show ? 'block' : 'none';
-  Array.from(quizContent).forEach(element => {
-    if (element.id !== 'loading') {
-      element.style.opacity = show ? '0.5' : '1';
-    }
-  });
-}
-
-function updateProgress() {
-  const progressText = document.getElementById('progress-text');
-  const progressFill = document.getElementById('progress-fill');
-  const progress = ((currentIndex + 1) / questions.length) * 100;
-  
-  progressText.textContent = `${currentIndex + 1}/${questions.length}`;
-  progressFill.style.width = `${progress}%`;
-}
-
 function showQuestion() {
   if (isAnswering) return;
   answerReady = false;
-  
-  clearInterval(timer);
-  document.getElementById("timer-fill").style.width = "100%";
-
   const q = questions[currentIndex];
-  if (!q) {
-    finishQuiz();
-    return;
-  }
-
-  // 현재 문제를 usedQuestions에 추가
-  usedQuestions.add(q.question);
-
-  updateProgress();
-  
-  const quizBox = document.getElementById("quiz-box");
-  
-  document.getElementById("question").textContent = q.question;
-  const answersList = document.getElementById("answers");
-  answersList.innerHTML = "";
-  answersList.classList.remove('answered');
-  document.getElementById("explanation").innerHTML = "";
-  document.getElementById("explanation").classList.remove("show");
-  document.getElementById('explanation-popup').hidden = true;
-  document.getElementById('quiz-actions').hidden = true;
-  document.getElementById('next-question').disabled = true;
-  document.getElementById('answer-hint').hidden = false;
-  document.querySelector('.quiz-balance').classList.remove('earned');
-
-  const options = [q.correct, ...q.wrong].sort(() => Math.random() - 0.5);
-  options.forEach(option => {
-    const li = document.createElement("li");
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'answer-button';
-    button.dataset.answer = option;
-    const label = document.createElement('span');
-    label.className = 'answer-text';
-    label.textContent = option;
-    const marker = document.createElement('span');
-    marker.className = 'answer-marker';
-    marker.setAttribute('aria-hidden', 'true');
-    button.appendChild(label);
-    button.appendChild(marker);
-    button.onclick = () => handleAnswer(option, q);
-    li.appendChild(button);
-    answersList.appendChild(li);
-  });
-
-  quizBox.style.opacity = "1";
-
-  const timerBar = document.getElementById("timer-bar");
-  if (timerBar) timerBar.style.display = "none";
+  if (!q) return finishQuiz();
+  window.QuizPlay.show(q, currentIndex, (option, keyboard) => handleAnswer(option, q, keyboard));
 }
 
-async function handleAnswer(selected, question) {
-  // Lock before awaiting persistence, including rapid taps and old callbacks.
+async function handleAnswer(selected, question, keyboard = false) {
+  // Hold this lock through the local point transaction. Animation and sound never award points.
   if (isAnswering || question !== questions[currentIndex] ||
       ![question.correct, ...question.wrong].includes(selected)) return;
   isAnswering = true;
   answerReady = false;
-  clearInterval(timer);
-
-  const popup = document.getElementById("explanation-popup");
-  const popupEmoji = document.getElementById("popup-emoji");
-  const popupResult = document.getElementById("popup-result");
-  const popupExplanation = document.getElementById("popup-explanation");
-  const popupPoints = document.getElementById("popup-points");
-  const popupAnswer = document.getElementById('popup-answer');
-  const isCorrect = selected === question.correct;
-  const beforePoints = window.pointsManager ? window.pointsManager.getPoints() : points;
-  const answers = document.querySelectorAll('#answers button');
-  document.getElementById('answers').classList.add('answered');
-  document.getElementById('answer-hint').hidden = true;
-
-  answers.forEach(button => {
-    const option = button.dataset.answer;
-    const marker = button.querySelector('.answer-marker');
-    if (option === question.correct) {
-      button.classList.add('correct');
-      marker.textContent = '✓';
-      button.setAttribute('aria-label', `${option}, 정답`);
-    } else if (option === selected) {
-      button.classList.add('wrong');
-      marker.textContent = '×';
-      button.setAttribute('aria-label', `${option}, 선택한 오답`);
-    }
-    button.disabled = true;
-  });
-
-  if (isCorrect) {
-    correctAnswers++;
-    await addPoints(15);  // 통합 시스템 사용
-    popupEmoji.textContent = '✓';
-    popupResult.textContent = '맞혔어요!';
-    popupPoints.textContent = '';
-    popupAnswer.hidden = true;
-    const reward = document.createElement('span');
-    reward.className = 'answer-reward';
-    reward.textContent = '+15 P';
-    reward.setAttribute('aria-label', '15포인트 적립');
-    document.querySelector('#answers button.correct').parentElement.appendChild(reward);
-    document.querySelector('.quiz-balance').classList.add('earned');
-    try {
-      soundCorrect.play().catch(() => {});
-    } catch (e) {}
-  } else {
-    await addPoints(-5);  // 통합 시스템 사용
-    popupEmoji.textContent = '!';
-    popupResult.textContent = '정답을 알아볼까요?';
-    popupPoints.textContent = beforePoints > 0 ? `−${Math.min(5, beforePoints)} P` : '0 P';
-    popupAnswer.textContent = `정답: ${question.correct}`;
-    popupAnswer.hidden = false;
-    try {
-      soundWrong.play().catch(() => {});
-    } catch (e) {}
+  const ok = selected === question.correct;
+  window.QuizPlay.lock();
+  const before = window.pointsManager.getPoints();
+  let after;
+  try {
+    after = await addPoints(ok ? 15 : -5, 'quiz');
+  } catch (error) {
+    console.error('포인트 저장 실패', error);
+    isAnswering = false;
+    window.QuizPlay.unlock();
+    return;
   }
-
+  if (ok) correctAnswers++;
   window.HomeQuiz?.answered?.(question.question);
-  popupExplanation.textContent = question.explanation || '';
-  popup.hidden = false;
-  updatePoints();
   answerReady = true;
-  document.getElementById('quiz-actions').hidden = false;
-  document.getElementById('next-question').disabled = false;
-  // Keep the page as one natural scroll surface for long explanations and text zoom.
-  requestAnimationFrame(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    popup.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
-  });
+  window.QuizPlay.result(question, selected, before, after, keyboard);
 }
 
 function nextQuestion() {
   if (!isAnswering || !answerReady) return;
   answerReady = false;
-  document.getElementById('next-question').disabled = true;
   currentIndex++;
   isAnswering = false;
   showQuestion();
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  window.scrollTo(0, 0);
   if (currentIndex < questions.length) document.getElementById('question').focus({ preventScroll: true });
-}
-
-function updatePoints() {
-  // 통합 포인트 관리자를 사용하여 모든 표시 업데이트
-  if (window.pointsManager) {
-    window.pointsManager.updateAllDisplays();
-  }
-  
-  // 애니메이션 효과를 위해 기존 로직 유지
-  const pointsDisplay = document.getElementById("points");
-  if (pointsDisplay) {
-    const currentPoints = window.pointsManager ? window.pointsManager.getPoints() : points;
-    const oldPoints = parseInt(pointsDisplay.textContent);
-    const diff = currentPoints - oldPoints;
-    
-    if (diff > 0) {
-      animatePoints(oldPoints, currentPoints, 1000);
-    } else {
-      pointsDisplay.textContent = currentPoints;
-    }
-  }
-}
-
-function animatePoints(start, end, duration) {
-  const pointsDisplay = document.getElementById("points");
-  const startTime = performance.now();
-  
-  function update(currentTime) {
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    
-    const currentPoints = Math.floor(start + (end - start) * progress);
-    pointsDisplay.textContent = currentPoints;
-    
-    if (progress < 1) {
-      requestAnimationFrame(update);
-    }
-  }
-  
-  requestAnimationFrame(update);
 }
 
 function finishQuiz() {
@@ -609,21 +421,10 @@ function requestExchange() {
   window.location.href = 'index.html#coupon-request';
 }
 
-function showExplanation(isCorrect, explanation) {
-  const explanationEl = document.getElementById('explanation');
-  explanationEl.textContent = explanation;
-  explanationEl.style.display = 'block';
-  
-  // 자동으로 설명이 보이도록 스크롤
-  setTimeout(() => {
-    explanationEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, 100);
-}
-
 // 새로운 문제 선택 함수
 function selectNewQuestions() {
   // 모든 문제를 랜덤으로 섞기
-  questions = allQuestions.sort(() => Math.random() - 0.5);
+  questions = window.QuizPlay.shuffle(allQuestions);
 }
 
 // 계속 풀기 함수 수정
@@ -641,7 +442,7 @@ function continueQuiz() {
   quizBox.style.display = 'block';
   
   showQuestion();
-  updateProgress();
+  window.scrollTo(0, 0);
 }
 
 // 홈으로 돌아가기 함수 추가
