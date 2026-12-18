@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="peach" x2=".25" y2="1"><stop stop-color="#fff6dc"/><stop offset="1" stop-color="#ffe4b6"/></linearGradient>
+    <linearGradient id="amber" x2=".9" y2="1"><stop stop-color="#ffd566"/><stop offset=".7" stop-color="#ffa538"/><stop offset="1" stop-color="#ed791b"/></linearGradient>
+    <linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#a0efcc"/><stop offset=".7" stop-color="#00b77f"/><stop offset="1" stop-color="#059767"/></linearGradient>
+    <linearGradient id="slate" x2=".7" y2="1"><stop stop-color="#728aa9"/><stop offset="1" stop-color="#40536f"/></linearGradient>
+    <radialGradient id="shade"><stop stop-color="#bd7333" stop-opacity=".42"/><stop offset="1" stop-color="#cd853e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#peach)" rx="20"/>
+  <ellipse cx="61" cy="100" rx="50" ry="10" fill="url(#shade)"/>
+  <g transform="rotate(-9 55 60)">
+    <rect x="24" y="21" width="63" height="79" rx="11" fill="#cb7826"/>
+    <rect x="23" y="17" width="63" height="79" rx="10" fill="url(#amber)"/>
+    <rect x="29" y="23" width="51" height="67" rx="5" fill="#fffef8"/>
+    <path d="M36 28v-6q0-5 6-5h5a7 7 0 0 1 14 0h5q6 0 6 5v6q0 4-5 4H41q-5 0-5-4Z" fill="url(#slate)"/>
+    <circle cx="54" cy="17" r="2.6" fill="#fff2d5"/>
+    <path d="M39 42h28M39 49h20" stroke="#d2d7e3" stroke-width="4" stroke-linecap="round"/>
+    <rect x="37" y="68" width="8" height="13" rx="3" fill="#faba4c"/>
+    <rect x="49" y="57" width="8" height="24" rx="3" fill="#8270ea"/>
+    <rect x="61" y="62" width="8" height="19" rx="3" fill="#8bd2f0"/>
+  </g>
+  <circle cx="86" cy="82" r="21" fill="#06885b"/>
+  <circle cx="85" cy="79" r="21" fill="url(#sky)"/>
+  <path d="m75 79 7 7 13-14" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m96 22 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="white"/>
+</svg>
