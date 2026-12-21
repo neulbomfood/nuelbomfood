@@ -79,8 +79,8 @@
     let current, serial = 0;
     const panel = el('section','survey-panel');
     const others = el('section','survey-more');
-    const discussion = el('details','survey-discussion');
-    main.replaceChildren(panel, others, discussion);
+    const discussion = el('div','survey-discussion');
+    main.replaceChildren(panel, discussion, others);
     function updateList() {
       const participated = [...votes.values()].filter(Boolean).length;
       count.textContent = [...votes.values()].includes(undefined) ? '참여 확인 중' : '참여 ' + participated + ' / ' + polls.length;
@@ -93,7 +93,9 @@
         const row = button('', 'survey-row', () => select(p));
         const info = el('span','');
         const status = !available(p) ? '마감' : votes.get(p.id) ? '참여 완료' : votes.get(p.id) === null ? '첫 투표 +30P' : '참여 내역 확인';
-        info.append(el('strong','',p.title || p.poll.question),el('small','',total(p).toLocaleString()+'명 참여 · '+status));
+        const comments = Number(p.commentCount) || 0;
+        const discussionCount = comments ? ' · 댓글 '+comments.toLocaleString() : '';
+        info.append(el('strong','',p.title || p.poll.question),el('small','',total(p).toLocaleString()+'명 참여'+discussionCount+' · '+status));
         const mark = el('span','survey-mark');
         mark.append(ui.icon(votes.get(p.id) ? 'check' : 'vote'));
         if (votes.get(p.id)) mark.classList.add('done');
@@ -106,12 +108,10 @@
       const live = () => active() && turn === serial;
       ui.route(p.id);
       ui.unmountThread();
-      discussion.open = false;
-      const summary = el('summary','','설문 의견 보기 · 댓글 '+ (Number(p.commentCount)||0));
-      discussion.replaceChildren(summary);
-      discussion.ontoggle = () => {
-        if (live() && discussion.open && !discussion.querySelector('.community-comments')) ui.thread(p,discussion);
-      };
+      // Keep the same composer through voting and changing a choice.
+      // Only switching topics resets the active discussion.
+      discussion.replaceChildren();
+      ui.thread(p,discussion);
       updateList();
       const top = el('div','survey-labels');
       const title = el('h2','',p.title || p.poll.question);
@@ -129,7 +129,9 @@
       panel.replaceChildren(top,title,claim,evidence,choices,actions,status,note);
       let data, selected, editing = false, busy = false, failed = false;
       function paint() {
-        const result = data && !editing && (data.choice || !data.open);
+        const result = !!data && !editing && (!!data.choice || !data.open);
+        panel.classList.toggle('has-results', result);
+        note.hidden = result;
         const participants = total(p);
         top.replaceChildren(el('span','',(!data ? '건강설문' : !data.open ? '마감' : editing ? '선택 변경' : result ? '투표 결과' : '진행 중')+' · '+participants.toLocaleString()+'명 참여'));
         if (data && data.open) top.append(el('span','survey-bonus',data.choice ? '참여 완료' : '첫 투표 +30P'));
@@ -186,7 +188,10 @@
           if (data.reward?.status==='pending') {
             status.textContent='투표를 저장했어요. 포인트 적립 확인이 늦어지고 있어요.';
             status.append(button('다시 확인','nb-text',()=>process(false)));
-          } else if (saving) ui.notify(data.firstVote && data.reward?.newlyCredited ? '첫 투표 완료 · +30P' : '선택을 저장했어요.', 'success');
+          } else if (saving) {
+            // Keep the confirmation inside the panel so it never covers the comment field.
+            status.textContent = data.firstVote && data.reward?.newlyCredited ? '첫 투표 완료 · +30P' : '선택을 저장했어요.';
+          }
         } catch {
           if (!live()) return;
           failed = true;

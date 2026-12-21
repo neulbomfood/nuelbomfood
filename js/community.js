@@ -379,7 +379,9 @@
         const target=form.querySelector('.nb-target');
         target.hidden=false;
         target.firstElementChild.textContent=nameOf(comment)+'님에게 답글 쓰는 중';
-        const input=form.querySelector('textarea');input.focus();
+        const input=form.querySelector('textarea');
+        if (post.poll) form.scrollIntoView({block:'nearest'});
+        input.focus();
       }));
       list.append(row);
     }
@@ -397,7 +399,6 @@
         chat.replaceChildren(icon('chat'),String(comments.length));
         chat.setAttribute('aria-label','댓글 '+comments.length+'개 보기');
       }
-      if (post.poll) list.closest('details').querySelector('summary').textContent='설문 의견 보기 · 댓글 '+comments.length;
     }
   }
   const isCurrentThread = post => post.poll ? state.surveyThread===post.id && state.view==='survey' : state.detailId===post.id;
@@ -640,9 +641,10 @@
     const input=el('textarea'); input.id='community-detail-comment-input';
     const operator=post.board==='question' && isOperatorComment({userId:window.getUserId()});
     input.maxLength=200; input.rows=1; input.required=true;
-    input.placeholder=operator?'늘봄 답변을 남겨주세요':'댓글을 남겨주세요';
+    input.placeholder=post.poll ? '의견이나 경험을 남겨주세요' : operator ? '늘봄 답변을 남겨주세요' : '댓글을 남겨주세요';
     input.setAttribute('aria-label','댓글 입력');
-    const submit=el('button');submit.type='submit';submit.append(icon('arrow'));submit.setAttribute('aria-label','댓글 등록');
+    const submit=el('button');submit.type='submit';
+    submit.append(post.poll ? '등록' : icon('arrow'));submit.setAttribute('aria-label','댓글 등록');
     form.append(target,input,submit);
     form.addEventListener('submit',async event=>{
       event.preventDefault();
@@ -666,7 +668,17 @@
       if (list.isConnected && isCurrentThread(post)) await loadComments(post,list);
       if (!post.poll) await refreshActivity();
     });
-    comments.append(heading,list,form);
+    if (post.poll) {
+      const bar=el('div','nb-section-heading');
+      const refresh=button('새로고침','nb-text',async () => {
+        refresh.disabled=true;
+        try { await loadComments(post,list); }
+        finally { refresh.disabled=false; }
+      });
+      refresh.setAttribute('aria-label','댓글 새로고침');
+      bar.append(heading,refresh);
+      comments.append(bar,form,list);
+    } else comments.append(heading,list,form);
     if (post.board==='question') {
       const answers=el('section','community-operator-answers');answers.id='community-operator-answers';
       answers.setAttribute('aria-label','늘봄 운영자 답변');
