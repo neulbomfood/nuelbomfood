@@ -73,7 +73,7 @@ export function installHealthStoryComments(target, { db, collection, doc, getDoc
       let rewardPending = false;
       try {
         // Same 30P and per-post/user action key as the existing community comments.
-        await target.addUserPoints(30, 'comment', `comment_health_story_${postId}_${user.userId}`);
+        await target.addUserPoints(30, 'comment', `comment_health_story_${postId}_${user.userId}`, {id});
       } catch { rewardPending = true; }
       return { comment, rewardPending };
     },

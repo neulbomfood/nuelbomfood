@@ -1,61 +1,115 @@
-// Firebase persistence shared by home and quiz. Each queued operation is
-// committed with its receipt, so a retry cannot award the same points twice.
-export function installPointPersistence(target, { db, doc, runTransaction, serverTimestamp }) {
-  let flushing = null;
-  async function flush() {
-    if (flushing) return flushing;
-    if (target.navigator?.onLine === false) return false;
-    const manager = target.pointsManager;
-    if (!manager) return false;
-    flushing = Promise.resolve().then(async () => {
-      try {
-        while (true) {
-          const operation = manager.readQueue()[0];
-          if (!operation) {
-            // Legacy offline entries already affected the on-device balance;
-            // the migration baseline includes them. Never award them again.
-            target.localStorage.removeItem('offlineActions');
-            return true;
-          }
-          const userId = manager.userId();
-          const userRef = doc(db, 'users', userId);
-          const receiptRef = doc(db, 'pointsHistory', encodeURIComponent(`${userId}_${operation.id}`));
-          const localAtStart = manager.readBalance();
-          const serverBalance = await runTransaction(db, async transaction => {
-            const receipt = await transaction.get(receiptRef);
-            const snapshot = await transaction.get(userRef);
-            const data = snapshot.exists() ? snapshot.data() : {};
-            const beforePoints = Math.max(0, Number(data.points) || 0);
-            if (receipt.exists()) return beforePoints;
-            const isBaseline = operation.id === 'baseline';
-            const afterPoints = isBaseline
-              ? (data.pointSyncVersion === 1 ? beforePoints : Math.max(0, operation.baseline))
-              : Math.max(0, beforePoints + operation.amount);
-            transaction.set(userRef, { points: afterPoints, pointSyncVersion: 1,
-              lastActive: serverTimestamp() }, { merge: true });
-            transaction.set(receiptRef, { userId, points: isBaseline ? 0 : afterPoints - beforePoints,
-              action: isBaseline ? 'sync' : operation.amount >= 0 ? 'earn' : 'spend',
-              source: operation.source, actionId: operation.actionId || operation.id,
-              beforePoints, afterPoints, timestamp: serverTimestamp() });
-            return afterPoints;
-          });
-          await manager.acknowledge(operation.id);
-          if (!manager.readQueue().length && !target.couponRequestBusy
-              && manager.readBalance() === localAtStart && Number.isFinite(serverBalance)) {
-            target.localStorage.setItem('points', String(serverBalance));
-            manager.refreshFromStorage();
-          }
-        }
-      } catch (error) {
-        // Keep both the earned local balance and the pending operation intact.
-        // Online/page-resume events retry the server write, not the reward.
-        console.warn('포인트 서버 저장 대기 중:', error);
-        return false;
-      }
-    }).finally(() => { flushing = null; });
-    return flushing;
+// Quiz actions are replayed from the local queue. Only the service computes
+// the transferable amount. The identities remain on this installation.
+const base = 'https://asia-northeast3-neulbom-healt-quiz.cloudfunctions.net/';
+export function installPointPersistence(target) {
+  const storage=target.localStorage, manager=target.pointsManager;
+  const userId=manager.userId();
+  const lock=(label,fn)=>target.navigator.locks
+    ? target.navigator.locks.request(label+'-'+userId,fn) : fn();
+  function secret(name) {
+    const k=name+userId;
+    let s=storage.getItem(k);
+    if(!s){
+      s=Array.from(target.crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+      storage.setItem(k,s);
+    }
+    return s;
   }
-  target.pointsPersistence = { flush };
+  function identity(){
+    if(manager.userId()!==userId)throw Error('device');
+    return {userId,key:secret('nb_wallet_key_'),proof:secret('neulbom_kakao_proof_')};
+  }
+  let running=null,attempts=0,retry,state;
+  const call=async(path,extra={})=>{
+    const controller=new AbortController();
+    const timer=target.setTimeout(()=>controller.abort(),22000);
+    try {
+      const response=await target.fetch(base+'neulbomWallet/'+path,{method:'POST',redirect:'error',
+        credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal,
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({...identity(),...extra})});
+      const result=await response.json();
+      if(!response.ok||!Number.isSafeInteger(result.points)||result.points<0||
+         !Number.isSafeInteger(result.eligible)||result.eligible<0||result.eligible>result.points)throw Error('sync');
+      return result;
+    }finally{target.clearTimeout(timer);}
+  };
+  function notice(result){
+    state=result;
+    const banner=target.document.getElementById('wallet-settlement-notice');
+    if(!banner)return;
+    let message='';
+    if(result.hold)message=result.hold.toLocaleString('ko-KR')+'P · 늘봄몰 지급 확인 중이에요. 다시 신청하지 않아도 돼요.';
+    else if(result.latest && Date.now()-result.latest.at<86400000)
+      message='최근 전환 완료 · 늘봄몰 '+result.latest.amount.toLocaleString('ko-KR')+'원 적립';
+    else if(result.legacy>0&&result.points>=5000&&result.eligible<5000)
+      message='기존 포인트는 쿠폰으로 신청할 수 있어요. 자동 전환 가능 '+result.eligible.toLocaleString('ko-KR')+'P';
+    banner.hidden=!message;
+    banner.textContent=message;
+    if(target.location.search==='?wallet=refresh')target.history.replaceState(target.history.state,'',target.location.pathname+target.location.hash);
+  }
+  async function apply(result,operation){
+    await lock('neulbom-points-local',()=>{
+      if(manager.userId()!==userId)return;
+      const pending=manager.readQueue();
+      if(operation){
+        const index=pending.findIndex(row=>row.id===operation.id);
+        if(index<0)return;
+        pending.splice(index,1);
+        storage.setItem(manager.queueKey(),JSON.stringify(pending));
+      }
+      if(!pending.length){
+        if(manager.readBalance()!==result.points){
+          storage.setItem('points',String(result.points));
+          manager.refreshFromStorage();
+        }
+        storage.removeItem('offlineActions');
+        notice(result);
+      }
+    });
+  }
+  function flush(){
+    if(running)return running;
+    if(target.navigator.onLine===false)return Promise.resolve(false);
+    running=lock('nb-wallet-sync',async()=>{
+      let read=false;
+      for(;;){
+        const operation=manager.readQueue()[0];
+        if(!operation&&read)break;
+        const result=operation?await call('earn',{operation}):await call('status');
+        await apply(result,operation);
+        read=true;
+      }
+      attempts=0;
+      return true;
+    }).catch(()=>{
+      target.clearTimeout(retry);
+      if(attempts++<4)retry=target.setTimeout(flush,2000*(2**attempts));
+      return false;
+    }).finally(()=>{running=null;});
+    return running;
+  }
+  async function coupon(id,amount){
+    return lock('nb-wallet-sync',async()=>{
+      const result=await call('coupon',{id,amount});
+      await apply(result);
+      return result;
+    });
+  }
+  function start(){
+    if(!state?.enabled||state.hold||state.eligible<5000||manager.readQueue().length||manager.getPoints()!==state.points)
+      throw Error('refresh');
+    const form=target.document.createElement('form');
+    form.method='post';
+    form.action=base+'cafe24Member/start';
+    for(const [name,value] of Object.entries({...identity(),amount:state.eligible})){
+      const item=target.document.createElement('input');
+      item.type='hidden';item.name=name;item.value=value;form.append(item);
+    }
+    target.document.body.append(form);
+    form.submit();
+    form.remove();
+  }
+  target.pointsPersistence={flush,coupon,start,snapshot:()=>state};
   void flush();
   return target.pointsPersistence;
 }

@@ -41,8 +41,8 @@
     el('.wallet-balance').classList.toggle('long', points >= 100000);
     el('.home-wallet').classList.toggle('ready', points >= meter.max);
     el('#home-progress-label').textContent = points >= meter.max
-      ? '할인쿠폰을 신청할 수 있어요'
-      : '쿠폰까지 ' + format.format(meter.max - points) + 'P 남았어요';
+      ? '포인트를 전환할 수 있어요'
+      : '전환까지 ' + format.format(meter.max - points) + 'P 남았어요';
     if (points > previousBalance) {
       animate(balance, [{transform:'none'},{transform:'translateY(-4px) scale(1.06)'},{transform:'none'}], 450);
     }

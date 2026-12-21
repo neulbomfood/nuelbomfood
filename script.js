@@ -53,7 +53,7 @@ window.pointsManager = {
     return window.pointsPersistence ? window.pointsPersistence.flush() : false;
   },
   async flushPending() { return this.syncPoints(); },
-  async change(amount, source = 'quiz', actionId = null, absolute = false) {
+  async change(amount, source = 'quiz', actionId = null, absolute = false, evidence = null) {
     const apply = () => {
       const oldPoints = this.readBalance();
       const marker = actionId ? `neulbom_point_action_${this.userId()}_${actionId}` : null;
@@ -65,7 +65,7 @@ window.pointsManager = {
       if (!Number.isFinite(nextPoints)) throw new Error('Invalid point amount');
       const queue = this.readQueue();
       queue.push({ id: actionId ? `action_${actionId}` : this.operationId(),
-        amount: nextPoints - oldPoints, source, actionId,
+        amount: nextPoints - oldPoints, source, actionId, evidence,
         beforePoints: oldPoints, afterPoints: nextPoints });
       localStorage.setItem(this.queueKey(), JSON.stringify(queue));
       localStorage.setItem('points', String(nextPoints));
@@ -79,8 +79,8 @@ window.pointsManager = {
     if (navigator.locks) return navigator.locks.request(`neulbom-points-local-${this.userId()}`, apply);
     return apply();
   },
-  async addPoints(amount, source = 'quiz', actionId = null) {
-    return this.change(amount, source, actionId);
+  async addPoints(amount, source = 'quiz', actionId = null, evidence = null) {
+    return this.change(amount, source, actionId, false, evidence);
   },
   async setPoints(value) { return this.change(value, 'adjustment', null, true); },
   getPoints() {
@@ -339,7 +339,7 @@ async function handleAnswer(selected, question, keyboard = false) {
   const before = window.pointsManager.getPoints();
   let after;
   try {
-    after = await addPoints(ok ? 15 : -5, 'quiz');
+    after = await addPoints(ok ? 15 : -5, 'quiz', null, {question: question.question, answer: selected});
   } catch (error) {
     console.error('포인트 저장 실패', error);
     isAnswering = false;
@@ -383,17 +383,17 @@ function finishQuiz() {
     exchangeBox.innerHTML = `
       <div style="margin-bottom: 16px">
         🎉 축하합니다! ${currentPoints}P를 모으셨네요!<br/>
-        보유 포인트 전액으로 늘봄몰 할인쿠폰을 신청할 수 있어요.
+        홈에서 적립금 전환과 쿠폰 신청을 확인해 보세요.
       </div>
       <button onclick="requestExchange()" class="primary-button">
-        할인쿠폰 신청하기
+        포인트 전환하기
       </button>
     `;
   } else {
     exchangeBox.style.display = 'block';
     exchangeBox.innerHTML = `
       <div style="color: #666; margin: 16px 0">
-        5,000P 이상이면 늘봄몰 할인쿠폰을 신청할 수 있어요!<br/>
+        5,000P부터 포인트를 전환할 수 있어요!<br/>
         (현재 ${currentPoints}P / 목표 5,000P)
       </div>
     `;
@@ -523,8 +523,8 @@ function showDailyQuizReminder() {
 }
 
 // 기존 addPoints 함수를 통합 시스템으로 리다이렉트
-async function addPoints(amount, source = 'quiz', actionId = null) {
-  return window.pointsManager.addPoints(amount, source, actionId);
+async function addPoints(amount, source = 'quiz', actionId = null, evidence = null) {
+  return window.pointsManager.addPoints(amount, source, actionId, evidence);
 }
 
 function showShortsSection() {
@@ -637,4 +637,4 @@ document.addEventListener('keydown', function(event) {
 });
 
 // script.js 간단화 완료 - 모든 복잡한 NavigationManager 제거
-console.log('✅ script.js 로드 완료 - 간단한 뒤로가기 지원'); 
+console.log('✅ script.js 로드 완료 - 간단한 뒤로가기 지원');

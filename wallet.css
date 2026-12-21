@@ -1,0 +1,25 @@
+#wallet-settlement-notice:not([hidden]) {
+  background: #e7f5ed; color: #125641; padding: 12px 14px; border-radius: 14px;
+  font: 600 14px/1.6 system-ui,sans-serif; word-break:keep-all; margin:12px 0;
+}
+dialog.wallet-choice:not([open]) { display:none; }
+dialog.wallet-choice[open] {
+  position:fixed; inset:0; margin:auto; box-sizing:border-box; border:0;
+  width:min(400px,calc(100vw - 30px)); padding:22px; max-height:90vh; max-height:90dvh;
+  background:#fff; color:#183a32; border-radius:24px; box-shadow:0 16px 80px #001a1740;
+  text-align:left; font: 15px/1.55 system-ui,sans-serif; word-break:keep-all; overflow-y:auto;
+}
+dialog.wallet-choice::backdrop { background:rgba(7,29,24,.55); }
+.wallet-choice form { margin:0; padding:0; display:block; }
+.wallet-choice header { display:flex; justify-content:space-between; align-items:center; font-size:21px; padding:0; margin:0 0 16px; background:none; position:static; }
+.wallet-choice form button { border:none; border-radius:14px; padding:13px 6px; margin:10px 0 0; width:100%; display:block; font:700 16px/1.5 system-ui,sans-serif; cursor:pointer; white-space:normal; box-shadow:none; }
+.wallet-choice button.wallet-primary { background:#08775a; color:white; }
+.wallet-choice button.wallet-secondary { background:#e8f5ef; color:#085f49; }
+.wallet-choice header button { width:34px; height:34px; line-height:32px; min-height:0; padding:0; font-size:25px; font-weight:400; margin:0; background:#f0f4f3; color:#31554a; border-radius:50%; }
+.wallet-choice p { font:inherit; color:#375b50; margin:12px 0; }
+.wallet-choice .wallet-step { padding:16px; background:#eaf8f0; border-radius:16px; font-size:14px; }
+.wallet-choice .wallet-step b { display:block; font-size:30px; color:#03664c; margin:0; }
+.wallet-choice .wallet-step p { margin:0; }
+.wallet-choice small, .wallet-choice p.wallet-privacy { color:#536961; font-size:13px; }
+.wallet-choice a { color:#08624b; text-decoration:underline; }
+.wallet-choice small { display:block; margin-top:12px; text-align:center; }

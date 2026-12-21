@@ -2,7 +2,7 @@ export const COUPON_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSf79U4u
 
 // Reopening a form is a plain link: it never calls the point or request services.
 export function installCouponRequests(target, { db, collection, doc, query, where,
-  getDocs, runTransaction, serverTimestamp }) {
+  getDocs }) {
   const document = target.document;
   const storage = target.localStorage;
   const userId = target.getUserId();
@@ -91,33 +91,77 @@ export function installCouponRequests(target, { db, collection, doc, query, wher
     })();
     return refreshing;
   }
-  function updateLocalBalance(pointsAtRequest) {
-    // Preserve rewards earned while saving. Do not call setPoints/syncPoints:
-    // the request transaction has already written the server balance.
-    const oldPoints = balance();
-    const nextPoints = Math.max(0, oldPoints - pointsAtRequest);
-    try { storage.setItem('points', String(nextPoints)); } catch { /* Keep this session correct. */ }
-    if (target.pointsManager) {
-      target.pointsManager.currentPoints = nextPoints;
-      target.pointsManager.updateAllDisplays();
-    }
-    if (typeof target.points !== 'undefined') target.points = nextPoints;
-    target.dispatchEvent(new target.CustomEvent('pointsChanged', {
-      detail: { oldPoints, newPoints: nextPoints, change: nextPoints - oldPoints }
-    }));
-    target.dispatchEvent(new target.CustomEvent('pointsUpdated'));
+  function choose(state) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'wallet-choice';
+    dialog.setAttribute('aria-labelledby','wallet-choice-title');
+    const fmt = n => n.toLocaleString('ko-KR');
+    const available = state.enabled && state.eligible >= 5000 && state.eligible <= 1000000;
+    const detail = state.legacy > 0
+      ? '기존 적립분 등 ' + fmt(state.legacy) + 'P는 쿠폰으로만 사용할 수 있어요.'
+      : '전환을 확정하기 전에는 포인트가 차감되지 않아요.';
+    const reason = !state.enabled ? '지금은 쿠폰 신청만 가능해요.'
+      : state.eligible > 1000000 ? '100만P가 넘으면 쿠폰으로 신청해 주세요.'
+      : '자동 전환까지 ' + fmt(Math.max(0,5000-state.eligible)) + 'P 남았어요.';
+    dialog.innerHTML = `
+      <form method="dialog">
+        <header><strong id="wallet-choice-title">포인트 전환</strong>
+          <button value="cancel" aria-label="닫기" autofocus>×</button></header>
+        <div class="wallet-step">
+          <span>자동 전환 대상 포인트</span>
+          <b>${fmt(state.eligible)}P</b>
+          <p>1P = 1원 · 자동 전환은 5,000P부터</p>
+        </div>
+        <p>${detail}</p>
+        ${available ? `
+          <p>늘봄몰 로그인 후 금액을 확인하고 확정하면 자동 적립돼요. 처음 전환한 회원과 이 기기의 퀴즈 계정이 서로 연결됩니다.</p>
+          <p class="wallet-privacy">본인 확인과 중복 지급 방지를 위해 늘봄몰 회원 아이디와 전환 내역을 저장해요. <a href="privacy.html" target="_blank" rel="noopener">자세히 보기</a></p>
+          <button class="wallet-primary" value="member">늘봄몰 로그인하고 ${fmt(state.eligible)}P 전환</button>
+        ` : `<p><strong>${reason}</strong></p>`}
+        <button class="${available ? 'wallet-secondary' : 'wallet-primary'}" value="coupon">전액 ${fmt(state.points)}P 쿠폰 신청</button>
+        <small>쿠폰은 신청서 작성 후 확인을 거쳐 발급돼요.</small>
+      </form>`;
+    return new Promise(resolve => {
+      dialog.addEventListener('close', () => {
+        const value = dialog.returnValue;
+        dialog.remove();
+        resolve(value);
+      }, {once:true});
+      document.body.append(dialog);
+      dialog.showModal();
+    });
   }
   async function createRequest() {
     // Read shared storage after acquiring the lock, including changes from another tab.
     const points = balance();
     if (points < 5000) {
-      notify('5,000P부터 할인쿠폰을 신청할 수 있어요.', 'warning');
+      notify('5,000P부터 전환할 수 있어요.', 'warning');
       return;
     }
     if (target.navigator?.onLine === false) {
       notify('인터넷 연결을 확인한 뒤 신청해주세요.', 'warning');
       return;
     }
+    if (!await target.pointsManager.flushPending()) {
+      notify('포인트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.', 'warning');
+      return;
+    }
+    const state = target.pointsPersistence.snapshot();
+    if (!state || state.points !== points) {
+      notify('잔액이 바뀌었어요. 확인 후 다시 선택해 주세요.', 'warning');
+      return;
+    }
+    if (state.hold) {
+      notify('이미 신청한 적립금을 확인 중이에요.', 'warning');
+      return;
+    }
+    const choice = await choose(state);
+    if (choice === 'member') {
+      try { target.pointsPersistence.start(); }
+      catch { notify('잔액을 다시 확인하고 전환해 주세요.', 'warning'); }
+      return;
+    }
+    if (choice !== 'coupon') return;
     if (!target.confirm(`보유한 ${points.toLocaleString('ko-KR')}P 전액으로 할인쿠폰을 신청할까요?\n신청 포인트는 차감되며, 구글폼에는 신청한 ${points.toLocaleString('ko-KR')}P를 입력해주세요.`)) return;
     let formWindow = null;
     let reference;
@@ -132,32 +176,19 @@ export function installCouponRequests(target, { db, collection, doc, query, wher
         throw new Error('Point synchronization is still pending');
       }
       reference = doc(collection(db, 'exchangeRequests'));
-      const request = { userId, nickname: storage.getItem('nickname') || '익명', points,
-        requestedAt: serverTimestamp(), status: 'pending' };
-      await runTransaction(db, async transaction => {
-        // A retry of this transaction uses the same request ID.
-        const existing = await transaction.get(reference);
-        if (existing.exists()) return;
-        const userRef = doc(db, 'users', userId);
-        const user = await transaction.get(userRef);
-        const available = Math.max(0, Number(user.data()?.points) || 0);
-        if (available < points) throw new Error('Insufficient synchronized points');
-        transaction.set(reference, request);
-        transaction.set(userRef, {
-          points: available - points, lastExchangeAt: serverTimestamp(), nickname: request.nickname
-        }, { merge: true });
-      });
+      await target.pointsPersistence.coupon(reference.id, points);
     } catch (error) {
       try { if (formWindow && !formWindow.closed) formWindow.close(); } catch { /* Already closed. */ }
       console.error('할인쿠폰 신청 오류:', error);
-      notify('신청을 저장하지 못했어요. 포인트는 차감되지 않았어요. 잠시 후 다시 시도해주세요.', 'error');
+      await target.pointsManager.flushPending();
+      await refresh();
+      notify('신청 결과를 확인해주세요. 저장된 신청서는 다시 열 수 있어요.', 'warning');
       return;
     }
     revision += 1;
     requests.unshift({ id: reference.id, userId, points, status: 'pending', requestedAtMs: Date.now() });
     cached = false;
     saveCache();
-    updateLocalBalance(points);
     render();
     const guide = document.getElementById('home-points-guide');
     if (guide) guide.open = false;
@@ -207,5 +238,12 @@ export function installCouponRequests(target, { db, collection, doc, query, wher
       setBusy(busy);
     }
   });
+  if (target.location.hash === '#coupon-request') {
+    target.history.replaceState(target.history.state, '', target.location.pathname + target.location.search);
+    void target.pointsManager.flushPending().then(ok => {
+      if (ok && balance() >= 5000) return target.requestExchange();
+      notify(ok ? '5,000P부터 전환할 수 있어요.' : '인터넷 연결 후 홈에서 포인트 전환을 선택해 주세요.', 'warning');
+    });
+  }
   return { refresh };
 }

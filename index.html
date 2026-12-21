@@ -2359,6 +2359,7 @@
   <link rel="stylesheet" href="css/coupon-requests.css?v=20261102-pending1" />
   <link rel="stylesheet" href="css/health-stories.css?v=20261106-feed1" />
   <link rel="stylesheet" href="css/community.css?v=20261218-social1" />
+  <link rel="stylesheet" href="wallet.css?v=20261221-wallet1">
 </head>
 <body class="neulbom-home home-active">
   
@@ -2388,17 +2389,18 @@
           <div class="wallet-info">
             <h2 id="wallet-title">내 습관 포인트</h2>
             <div class="wallet-balance quiz-balance"><strong id="points">0</strong><span>P</span></div>
-            <p id="home-conversion-rule"><b>1P = 1원</b> · 5,000P부터 쿠폰 신청</p>
+            <p id="home-conversion-rule"><b>1P = 1원</b> · 5,000P부터 전환</p>
             <small id="home-attendance" role="status"></small>
           </div>
           <div class="wallet-meter">
-            <div class="wallet-status"><span id="home-progress-label">쿠폰까지 5,000P 남았어요</span>
+            <div class="wallet-status"><span id="home-progress-label">전환까지 5,000P 남았어요</span>
               <button id="home-guide-open" type="button" aria-controls="home-points-guide">적립 방법 <span aria-hidden="true">›</span></button>
-              <button id="exchange-button" data-home-exchange type="button" disabled aria-describedby="home-conversion-rule" onclick="requestExchange()">쿠폰 신청 <span aria-hidden="true">›</span></button>
+              <button id="exchange-button" data-home-exchange type="button" disabled aria-describedby="home-conversion-rule" onclick="requestExchange()">포인트 전환 <span aria-hidden="true">›</span></button>
             </div>
-            <progress id="home-progress" max="5000" value="0" aria-label="할인쿠폰까지 모은 포인트"></progress>
+            <progress id="home-progress" max="5000" value="0" aria-label="전환까지 모은 포인트"></progress>
           </div>
         </section>
+        <p id="wallet-settlement-notice" role="status" hidden></p>
         <nav class="home-shortcuts" aria-label="바로가기">
           <a class="home-menu" href="quiz.html"><span class="home-menu-icon"><svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="nav-quiz" x2=".45" y2="1"><stop stop-color="#c7b9ff"/><stop offset="1" stop-color="#7753eb"/></linearGradient></defs><g fill="url(#nav-quiz)"><g transform="rotate(-9 28 28)"><rect x="6" y="5" width="44" height="43" rx="17" fill="#664ace" transform="translate(0 3)"/><rect x="6" y="5" width="44" height="43" rx="17"/><path d="M21 21c0-9 15-9 15-1 0 5-8 6-8 11" fill="none" stroke="white" stroke-width="5.5" stroke-linecap="round"/><circle cx="28" cy="39" r="3" fill="white"/></g></g></svg></span><strong>건강퀴즈</strong></a>
           <button class="home-menu" id="home-vote" type="button"><span class="home-menu-icon"><svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="nav-vote" x2=".45" y2="1"><stop stop-color="#ffd783"/><stop offset="1" stop-color="#ff791d"/></linearGradient></defs><g fill="url(#nav-vote)"><rect x="5" y="22" width="13" height="26" rx="6.5" fill="#ffba4c"/><rect x="21" y="7" width="14" height="41" rx="7"/><rect x="38" y="15" width="13" height="33" rx="6.5" fill="#ff9b4a"/><path d="M11 27v3m16-17v5m17 2v3" stroke="#fff" opacity=".65" stroke-width="3" stroke-linecap="round"/></g></svg></span><strong>건강 설문</strong></button>
@@ -2495,8 +2497,8 @@
               <p class="home-points-guide-note">글·댓글을 수정할 때는 추가 적립되지 않아요.</p>
               <button type="button" class="home-copy-link" onclick="copyInstallLink()">앱 설치 링크 복사</button>
               <div class="home-points-guide-coupon">
-                <strong>5,000P = 5,000원 할인쿠폰</strong>
-                <p>5,000P부터 보유 포인트 전액으로 신청할 수 있어요. 신청 내역을 확인한 뒤 늘봄몰에서 쓸 수 있는 할인쿠폰을 지급해요.</p>
+                <strong>5,000P부터 늘봄몰에서 1P = 1원</strong>
+                <p>새로 확인된 포인트가 5,000P 이상이면 늘봄몰 로그인 후 전환을 확정해 주세요. 해당 금액이 내 계정에 자동 적립돼요. 이전 포인트를 포함해 전액을 할인쿠폰으로 신청할 수도 있어요.</p>
               </div>
               <section class="coupon-requests" data-coupon-requests aria-label="쿠폰 신청서" hidden></section>
             </div>
@@ -2589,7 +2591,7 @@
           <div id="community-profile"></div>
           <div class="community-points">
             <div>내 포인트 <strong><span id="habit-salon-my-point">0</span>P</strong><small>5,000P부터 신청할 수 있어요.</small></div>
-            <button type="button" id="community-exchange" disabled>할인쿠폰 신청</button>
+            <button type="button" id="community-exchange" disabled>포인트 전환</button>
           </div>
           <div class="nb-tabs" id="community-activity-tabs" role="group" aria-label="내 활동 보기"></div>
           <p id="community-activity-status" role="status" hidden></p>
@@ -2836,12 +2838,12 @@
 
     import { installCommunityPollStore } from "./js/community-poll-store.js?v=20261218-social1";
     import { installCommunityActions } from "./js/community-actions.js?v=20261030-manage1";
-    import { installHealthStoryComments } from "./js/health-story-comment-store.js?v=20261106-comments1";
+    import { installHealthStoryComments } from "./js/health-story-comment-store.js?v=20261221-wallet1";
 
     import { firebaseConfig } from "./js/firebase-config.js?v=20261106-points1";
     import { installKakaoShare } from "./js/kakao-share.js?v=20261124-resume";
-    import { installPointPersistence } from "./js/point-persistence.js?v=20261106-points1";
-    import { installCouponRequests } from "./js/coupon-requests.js?v=20261124-reset1";
+    import { installPointPersistence } from "./js/point-persistence.js?v=20261221-wallet1";
+    import { installCouponRequests } from "./js/coupon-requests.js?v=20261221-wallet1";
 
     // The quiz uses the same Firebase project.
 
@@ -3012,14 +3014,14 @@
       window.checkNickname();
     });
 
-    // Presentation reads local balance; persistence writes directly to Firebase.
-    installPointPersistence(window, { db, doc, runTransaction, serverTimestamp });
+    // The server verifies rewards and holds the transferable balance.
+    installPointPersistence(window);
     installKakaoShare(window, { db, doc, runTransaction, getDocFromServer, onSnapshot });
     window.getUserPoints = async function() {
       return window.pointsManager.getPoints();
     };
-    window.addUserPoints = async function(pointsToAdd, source = 'habit_salon', actionId = null) {
-      return window.pointsManager.addPoints(pointsToAdd, source, actionId);
+    window.addUserPoints = async function(pointsToAdd, source = 'habit_salon', actionId = null, evidence = null) {
+      return window.pointsManager.addPoints(pointsToAdd, source, actionId, evidence);
     };
 
     // 브랜드 게시글 로딩 (인덱스 문제 해결 - 단순 쿼리 + 클라이언트 필터링)
@@ -5142,7 +5144,7 @@
         
         // 포인트 지급
         const actionId = `comment_${postType}_${postId}_${userId}`;
-        await window.addUserPoints(30, 'comment', actionId);
+        await window.addUserPoints(30, 'comment', actionId, {id: docRef.id});
         
         return docRef.id;
       } catch (error) {
@@ -5499,13 +5501,13 @@
     console.log('✅ 늘봄 습관살롱 초기화 완료 - 뒤로가기 지원');
     console.log('✅ 이미지 업로드 기능 초기화 완료');
   </script>
-  <script src="script.js?v=20261210-discovery" onerror="console.error('script.js 로드 실패')" onload="console.log('script.js 로드 성공')"></script>
+  <script src="script.js?v=20261221-wallet1" onerror="console.error('script.js 로드 실패')" onload="console.log('script.js 로드 성공')"></script>
   <script src="js/health-stories-data.js?v=20261030-library1"></script>
   <script src="js/health-story-comments.js?v=20261106-feed1"></script>
   <script src="js/health-stories.js?v=20261106-feed1"></script>
   <script src="js/home-quiz.js?v=20261210-discovery"></script>
   <script src="js/quiz-art.js?v=quiz-art-1"></script>
-  <script src="js/home-dashboard.js?v=20261218-social1"></script>
+  <script src="js/home-dashboard.js?v=20261221-wallet1"></script>
   <script src="js/home.js?v=20261204-dashboard"></script>
   <script src="js/community-polls.js?v=20261218-social1"></script>
   <script src="js/community.js?v=20261218-social1"></script>
