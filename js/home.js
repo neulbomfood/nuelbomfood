@@ -23,6 +23,9 @@
   const refreshNickname = () => {
     const nickname = localStorage.getItem('nickname');
     opener.hidden = Boolean(nickname);
+    const profile = byId('goal-profile');
+    profile.hidden = !nickname;
+    profile.setAttribute('aria-label', nickname ? nickname + '님의 활동' : '내 활동');
     greeting.hidden = !nickname;
     greeting.textContent = nickname ? `${nickname}님, 반가워요` : '';
     if (nickname) closeNickname();

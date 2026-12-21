@@ -2355,7 +2355,7 @@
     }
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/home.css?v=20261218-mall1" />
+  <link rel="stylesheet" href="css/home.css?v=20261221-goals1" />
   <link rel="stylesheet" href="css/coupon-requests.css?v=20261102-pending1" />
   <link rel="stylesheet" href="css/health-stories.css?v=20261106-feed1" />
   <link rel="stylesheet" href="css/community.css?v=20261218-social1" />
@@ -2373,89 +2373,171 @@
     <img src="assets/img/logo.png" alt="늘봄 로고" class="logo">
     <div id="main-section">
       <div class="home-screen home-dashboard">
-        <header class="home-header">
-          <h1 id="home-brand" class="home-brand" tabindex="-1"><svg viewBox="0 0 38 35" aria-hidden="true"><path fill="#82be33" d="M1 8C15 9 19 17 19 28 7 28 1 21 1 8Z"/><path fill="#07895d" d="M37 1C37 19 30 28 16 30 14 13 23 4 37 1Z"/></svg>늘봄<span>건강퀴즈</span></h1>
-          <button id="home-nickname-open" class="home-nickname-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 1 1 15 0"/></svg>닉네임 등록</button>
-          <span id="home-greeting" class="home-greeting" hidden></span>
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+  <linearGradient id="sg-leaf" x2=".65" y2="1"><stop stop-color="#a6e453"/><stop offset="1" stop-color="#32ab58"/></linearGradient>
+  <linearGradient id="sg-purple" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#bfabff"/><stop offset=".54" stop-color="#9571fa"/><stop offset="1" stop-color="#6b46d4"/></linearGradient>
+  <linearGradient id="sg-blue" x1="0" y1="0" x2=".72" y2=".95"><stop stop-color="#9ce3ff"/><stop offset=".5" stop-color="#65baff"/><stop offset="1" stop-color="#3086ed"/></linearGradient>
+  <linearGradient id="sg-teal" x2=".72" y2="1"><stop stop-color="#7ce6bc"/><stop offset="1" stop-color="#12ac88"/></linearGradient>
+  <linearGradient id="sg-coral" x2=".47" y2="1"><stop stop-color="#ffbd8b"/><stop offset="1" stop-color="#fe785a"/></linearGradient>
+  <linearGradient id="sg-gold" x1=".25" y1=".05" x2=".65" y2=".95"><stop stop-color="#ffe984"/><stop offset=".45" stop-color="#ffcb44"/><stop offset="1" stop-color="#ffa319"/></linearGradient>
+  <radialGradient id="sg-seed" cx=".37" cy=".25" r=".83"><stop stop-color="#fffff4"/><stop offset=".73" stop-color="#fff5cd"/><stop offset="1" stop-color="#ebcb85"/></radialGradient>
+  <symbol id="sg-logo" viewBox="0 0 32 32">
+   <path fill="#84c651" d="M15 26C4 25 1 17 2 10c10 0 16 6 13 16Z"/><path fill="currentColor" d="M13.5 27C11 14 18 6 30 4c.9 13-3.5 21-16.5 23Z"/>
+   <path d="M13 28q2-9 11-17" fill="none" stroke="#ffffffaa" stroke-width="1.25" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="sg-star" viewBox="0 0 20 20"><path fill="currentColor" d="M10 0Q11.5 8.7 20 10Q11.5 11 10 20Q8.5 11 0 10Q8.7 8.7 10 0"/></symbol>
+  <symbol id="sg-coin" viewBox="0 0 40 40">
+    <circle cx="20" cy="21" r="18" fill="#d7880e"/><circle cx="20" cy="19" r="18" fill="url(#sg-gold)"/>
+    <circle cx="20" cy="19.5" r="14.2" fill="#ffc12c" stroke="#f29811" stroke-width="1.3"/>
+    <path d="M6 14A15 15 0 0 1 22 4" stroke="#fff4b0" stroke-linecap="round" stroke-width="2.2" fill="none"/>
+    <path d="M16 28V11h5.5a5.5 5.5 0 0 1 0 11H16" fill="none" stroke="#fffbe1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="sg-face" viewBox="0 0 40 40">
+   <circle cx="20" cy="20" r="20" fill="#e0f5db"/><path fill="url(#sg-seed)" d="M6 29q0-14 13-17c10-2 19 11 15 21a20 20 0 0 1-25 3Z"/>
+   <path d="M20 15C9 16 10 7 10 7q8-1 10 6c2-9 10-9 10-9q0 11-10 11" fill="url(#sg-leaf)"/>
+   <g fill="#503722"><ellipse cx="15" cy="25" rx="1.35" ry="2"/><ellipse cx="25" cy="25" rx="1.35" ry="2"/></g>
+   <path d="M18 28q2 3 4 0" stroke="#503722" fill="none" stroke-linecap="round" stroke-width="1.5"/>
+   <g fill="#ffac83"><ellipse cx="11" cy="28" rx="2.5" ry="1.5"/><ellipse cx="29" cy="28" rx="2.5" ry="1.5"/></g>
+  </symbol>
+
+  <symbol id="sg-quiz" viewBox="0 0 48 48">
+   <g transform="rotate(-9 24 24)"><path fill="#7952ce" d="M23 6c12 0 20 7 20 18 0 9-8 17-19 17h-4l-9 4 1-8C-4 25 5 6 23 6Z"/>
+   <path fill="url(#sg-purple)" d="M23 4c12 0 20 7 20 18 0 9-8 17-19 17h-4l-9 4 1-8C-4 23 5 4 23 4Z"/>
+   <path d="M10 14q4-6 14-7" stroke="#ebe1ff" stroke-width="2.2" opacity=".54" stroke-linecap="round" fill="none"/>
+   <g stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"><ellipse cx="23" cy="21.5" rx="7" ry="8.4"/><path d="m26 26 5 6"/></g></g>
+   <use href="#sg-star" color="#ffc539" x="34" width="13" height="13"/>
+  </symbol>
+  <symbol id="sg-vote" viewBox="0 0 48 48">
+   <g transform="rotate(-8 24 24)">
+    <rect x="8" y="5" width="32" height="39" rx="8" fill="url(#sg-teal)"/>
+    <rect x="11.5" y="9" width="25" height="31" rx="5" fill="#f2fffa"/>
+    <rect x="16" y="3" width="16" height="9" rx="4" fill="#14896d"/>
+    <path d="M17 34v-7m7 7V19m7 15V24" fill="none" stroke-width="4.1" stroke-linecap="round" stroke="#38bf96"/><path d="M24 34V18" stroke-width="4.3" stroke-linecap="round" stroke="#ffc450"/>
+   </g>
+  </symbol>
+  <symbol id="sg-talk" viewBox="0 0 48 48">
+   <path d="M29 18c10 0 16 4 16 11q0 7-6 10l1 6-8-4c-19 2-24-22-3-23" fill="#87ddcd"/>
+   <path d="M21 5C-1 5-3 28 10 33l-1 7 10-5c24 2 27-30 2-30" fill="url(#sg-blue)"/>
+   <path d="M7 16q4-7 13-8" stroke="#ceefff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".74"/>
+   <g fill="white"><circle cx="12" cy="20" r="2.2"/><circle cx="20" cy="20" r="2.2"/><circle cx="28" cy="20" r="2.2"/></g>
+  </symbol>
+  <symbol id="sg-post" viewBox="0 0 48 48">
+   <g transform="rotate(7 24 24)"><rect x="7" y="5" width="30" height="39" rx="6" fill="#f5a342"/><rect x="10" y="5" width="28" height="37" rx="5" fill="#ffebc6"/><path d="M15 15h15M15 21h12m-12 6h8" stroke-linecap="round" stroke="#d4a467" stroke-width="2.5"/></g>
+   <g transform="rotate(33 32 25)"><rect x="27" y="6" width="10" height="29" rx="2" fill="url(#sg-gold)"/><path d="M27 35h10l-5 9Z" fill="#dea576"/><path d="M30 40h4l-2 4Z" fill="#593b25"/><rect x="27" y="5" width="10" height="7" rx="2" fill="url(#sg-coral)"/><path d="M27 13h10" stroke="white" stroke-width="2"/></g>
+  </symbol>
+  <symbol id="sg-share" viewBox="0 0 48 48">
+   <rect x="5" y="5" width="38" height="38" fill="#efc500" rx="12"/><rect x="5" y="4" width="38" height="37" fill="#ffe33b" rx="12"/>
+   <path d="M24 12c-14 0-18 14-6 18l-1 5 6-4c18 1 19-19 1-19" fill="#44352a"/>
+  </symbol>
+  <symbol id="sg-visit" viewBox="0 0 48 48">
+   <rect x="6" y="8" width="36" height="35" rx="7" fill="#cbd5e5"/><rect x="6" y="7" width="36" height="33" rx="7" fill="#ebeff7"/>
+   <path d="M6 18v-4q0-7 7-7h22q7 0 7 7v4Z" fill="url(#sg-coral)"/><path d="M15 5v6m18-6v6" stroke="#645c60" stroke-width="4" stroke-linecap="round"/>
+   <path d="m17 28 5 5 9-10" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#25a580"/>
+  </symbol>
+</defs>
+        </svg>
+        <header class="goal-header">
+          <h1 id="home-brand" tabindex="-1"><svg class="goal-logo" width="28" height="28" aria-hidden="true"><use href="#sg-logo" width="100%" height="100%"/></svg>늘봄 건강퀴즈</h1>
+          <a id="goal-bell" href="#habit-salon/notifications" aria-label="커뮤니티 알림"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2.6 5 2.6 7q0 1-1.6 1H5q-1.6 0-1.6-1C3.4 14 6 14 6 9ZM10 20q2 2 4 0M12 2v1"/></svg></a>
+          <button id="home-nickname-open" type="button" aria-label="닉네임 등록"><span>닉네임 등록</span><svg class="goal-face" width="32" height="32" aria-hidden="true"><use href="#sg-face" width="100%" height="100%"/></svg></button>
+          <a href="#habit-salon/activity" id="goal-profile" aria-label="내 활동" hidden><svg class="goal-face" width="32" height="32" aria-hidden="true"><use href="#sg-face" width="100%" height="100%"/></svg></a>
+          <span id="home-greeting" class="goal-sr" hidden></span>
         </header>
-        <section class="home-wallet" aria-labelledby="wallet-title">
-          <div class="home-meadow" aria-hidden="true">
-            <svg viewBox="0 0 600 210" preserveAspectRatio="none"><path fill="#b0e49e" d="M0 159Q89 110 226 149T440 118Q546 50 600 77V210H0Z"/>
-              <path fill="#8ad69a" d="M0 176Q91 120 247 162T424 152Q543 104 600 112V210H0Z"/>
-              <path fill="#66c58b" d="M0 185Q116 146 240 176T472 172Q560 144 600 160V210H0Z"/></svg>
-          </div>
-          <div class="wallet-sky" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img class="home-sprout" src="assets/img/home-sprout.svg" width="360" height="280" alt="" fetchpriority="high">
-          <div class="wallet-info">
-            <h2 id="wallet-title">내 습관 포인트</h2>
-            <div class="wallet-balance quiz-balance"><strong id="points">0</strong><span>P</span></div>
-            <p id="home-conversion-rule"><b>1P = 1원</b> · 5,000P부터 전환</p>
-            <small id="home-attendance" role="status"></small>
-          </div>
-          <div class="wallet-meter">
-            <div class="wallet-status"><span id="home-progress-label">전환까지 5,000P 남았어요</span>
-              <button id="home-guide-open" type="button" aria-controls="home-points-guide">적립 방법 <span aria-hidden="true">›</span></button>
-              <button id="exchange-button" data-home-exchange type="button" disabled aria-describedby="home-conversion-rule" onclick="requestExchange()">포인트 전환 <span aria-hidden="true">›</span></button>
-            </div>
-            <progress id="home-progress" max="5000" value="0" aria-label="전환까지 모은 포인트"></progress>
+        <section class="goal-hero" aria-label="목표 상품과 내 포인트">
+          <svg class="goal-hills" viewBox="0 0 380 205" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M77 205C199 151 174 42 380 10V205Z" fill="#34aa72" opacity=".36"/>
+            <path d="M0 112Q123 167 225 119T380 53V205H0Z" fill="#48c381" opacity=".19"/>
+            <path d="M0 160Q87 97 231 154T380 99V205H0Z" fill="#004e3e" opacity=".33"/>
+            <use href="#sg-star" x="197" y="27" width="13" height="13" color="#e3ffa0"/><use href="#sg-star" x="352" y="87" width="10" height="10" color="white"/><use href="#sg-star" x="217" y="104" width="7" height="7" color="#fff"/><circle cx="220" cy="25" r="2" fill="#ffef98"/><circle cx="341" cy="24" r="2" fill="#efffb7"/>
+          </svg>
+          <button type="button" id="goal-choose" aria-haspopup="dialog" aria-controls="goal-dialog">
+            <span class="goal-copy">
+              <span class="goal-switch"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V4Q9 1 13 4T21 4V15Q17 18 13 15T5 15"/></svg><span id="goal-action">목표 상품 선택</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+              <strong id="goal-name">늘봄몰 적립금</strong>
+              <span id="goal-target">5,000P부터 전환</span>
+              <span id="goal-rest"></span>
+            </span>
+            <span class="goal-dial">
+              <img id="goal-picture" alt="" referrerpolicy="no-referrer" hidden>
+              <svg class="goal-coin" width="64" height="64" aria-hidden="true"><use href="#sg-coin" width="100%" height="100%"/></svg>
+              <svg class="goal-ring" aria-hidden="true" viewBox="0 0 110 110"><circle cx="55" cy="55" r="51" fill="none" stroke="#ffffff40" stroke-width="6"/><circle id="goal-fill" cx="55" cy="55" r="51" pathLength="100" fill="none" stroke-dasharray="100" stroke-dashoffset="100" stroke-linecap="round" stroke="#d7fb78" stroke-width="6"/></svg>
+              <b id="goal-percent">0%</b>
+            </span>
+          </button>
+          <div class="goal-bottom">
+            <button type="button" id="goal-balance" class="quiz-balance" aria-haspopup="dialog">내 포인트 <strong><span id="points">0</span>P</strong><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+            <button type="button" id="home-guide-open" aria-controls="home-points-guide">적립 방법 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+            <button type="button" id="exchange-button" data-home-exchange disabled aria-describedby="home-conversion-rule" onclick="requestExchange()">포인트 전환 <span aria-hidden="true">›</span></button>
           </div>
         </section>
         <p id="wallet-settlement-notice" role="status" hidden></p>
-        <nav class="home-shortcuts" aria-label="바로가기">
-          <a class="home-menu" href="quiz.html"><span class="home-menu-icon"><svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="nav-quiz" x2=".45" y2="1"><stop stop-color="#c7b9ff"/><stop offset="1" stop-color="#7753eb"/></linearGradient></defs><g fill="url(#nav-quiz)"><g transform="rotate(-9 28 28)"><rect x="6" y="5" width="44" height="43" rx="17" fill="#664ace" transform="translate(0 3)"/><rect x="6" y="5" width="44" height="43" rx="17"/><path d="M21 21c0-9 15-9 15-1 0 5-8 6-8 11" fill="none" stroke="white" stroke-width="5.5" stroke-linecap="round"/><circle cx="28" cy="39" r="3" fill="white"/></g></g></svg></span><strong>건강퀴즈</strong></a>
-          <button class="home-menu" id="home-vote" type="button"><span class="home-menu-icon"><svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="nav-vote" x2=".45" y2="1"><stop stop-color="#ffd783"/><stop offset="1" stop-color="#ff791d"/></linearGradient></defs><g fill="url(#nav-vote)"><rect x="5" y="22" width="13" height="26" rx="6.5" fill="#ffba4c"/><rect x="21" y="7" width="14" height="41" rx="7"/><rect x="38" y="15" width="13" height="33" rx="6.5" fill="#ff9b4a"/><path d="M11 27v3m16-17v5m17 2v3" stroke="#fff" opacity=".65" stroke-width="3" stroke-linecap="round"/></g></svg></span><strong>건강 설문</strong></button>
-          <button class="home-menu" id="habit-salon-enter-btn" type="button"><span class="home-menu-icon"><svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="nav-community" x2=".45" y2="1"><stop stop-color="#86f1c0"/><stop offset="1" stop-color="#05b580"/></linearGradient></defs><g fill="url(#nav-community)"><path d="M29 18h10a14 14 0 0 1 7 26v7l-11-6h-6a13.5 13.5 0 0 1 0-27" fill="#0c9c77"/><path d="M20 6h7a17 17 0 0 1 0 34h-7l-11 6 1-9A17 17 0 0 1 20 6Z"/><g fill="white"><circle cx="14" cy="23" r="2.6"/><circle cx="23" cy="23" r="2.6"/><circle cx="32" cy="23" r="2.6"/></g></g></svg></span><strong>커뮤니티</strong></button>
-          <button class="home-menu" id="health-story-enter-btn" type="button"><span class="home-menu-icon"><svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="nav-story" x2=".45" y2="1"><stop stop-color="#8cdfff"/><stop offset="1" stop-color="#3675ea"/></linearGradient></defs><g fill="url(#nav-story)"><path d="M3 13c8-3 18-1 25 3 7-4 17-6 25-3v35c-9-2-15-2-25 2-10-4-16-4-25-2Z" fill="#316ace"/><path d="M5 9c7-2 15-1 23 4 8-5 16-6 23-4v34c-9-2-15-2-23 3-8-5-14-5-23-3Z"/><path d="M28 13v32" stroke="#2656a9" opacity=".45" stroke-width="2"/><path d="M12 18q5 0 9 2m-9 6q5 0 9 2m14-8 9-2m-9 10 7-2" fill="none" stroke="white" stroke-linecap="round" stroke-width="3.4"/></g></svg></span><strong>건강 이야기</strong></button>
-          <a class="home-menu" id="home-mall" href="mall.html"><span class="home-menu-icon"><svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="nav-shop" x2=".45" y2="1"><stop stop-color="#ffdc66"/><stop offset="1" stop-color="#ffa60c"/></linearGradient></defs><g fill="url(#nav-shop)"><path d="M17 19V15a11 11 0 0 1 22 0v4" stroke="#c67e12" stroke-width="5" fill="none"/><path d="M8 18q1-4 5-4h30q4 0 5 4l4 25q1 8-7 8H11q-8 0-7-8Z"/><path d="M17 21c0 16 22 16 22 0" fill="none" stroke="#fffcf4" stroke-width="4.7" stroke-linecap="round"/></g></svg></span><strong>늘봄몰</strong></a>
-        </nav>
-        <section class="discover" aria-labelledby="discover-title">
-          <header class="discover-head"><h2 id="discover-title">오늘의 발견</h2><time id="discover-date"></time></header>
-          <div class="discover-grid">
-            <article id="pick-quiz" class="discover-card">
-              <div class="quiz-heading"><span class="discover-kind">오늘의 퀴즈</span><span id="nb-topic"></span></div>
-              <div class="quiz-question">
-                <h3 id="home-quiz-title">오늘의 건강퀴즈를 만나보세요</h3>
-                <svg class="nb-illus" aria-hidden="true" viewBox="0 0 180 178">
-                  <defs>
-                    <linearGradient id="nb-cup" x1=".04" y1=".1" x2=".98" y2=".48"><stop stop-color="#EDEADA"/><stop offset=".17" stop-color="#FFFDF3"/><stop offset=".49" stop-color="#F4F0DB"/><stop offset=".79" stop-color="#DAD9B9"/><stop offset="1" stop-color="#A6B899"/></linearGradient>
-                    <linearGradient id="nb-tea" x1=".13" x2=".88" y1="1" y2="0"><stop stop-color="#F3AE45"/><stop offset=".43" stop-color="#BE651A"/><stop offset="1" stop-color="#76320E"/></linearGradient>
-                    <linearGradient id="nb-leaf" x1="0" y1=".1" x2=".85" y2=".78"><stop stop-color="#EDF58D"/><stop offset=".43" stop-color="#A2D444"/><stop offset="1" stop-color="#37893B"/></linearGradient>
-                    <linearGradient id="nb-gold" x1=".18" y1="0" x2=".8" y2="1"><stop stop-color="#FFF6A8"/><stop offset=".4" stop-color="#FFDB57"/><stop offset="1" stop-color="#F49926"/></linearGradient>
-                    <linearGradient id="nb-tangerine" x1=".15" y1="0" x2="1" y2=".72"><stop stop-color="#FFBB6F"/><stop offset=".42" stop-color="#FF8350"/><stop offset="1" stop-color="#D33429"/></linearGradient>
-                    <linearGradient id="nb-mint" x1=".95" y1=".9" x2=".2" y2="0"><stop stop-color="#238663"/><stop offset=".5" stop-color="#63C294"/><stop offset="1" stop-color="#B6F3B4"/></linearGradient>
-                    <linearGradient id="nb-glass" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#CEE5FF"/><stop offset=".5" stop-color="#97C7ED"/><stop offset="1" stop-color="#83A8C5"/></linearGradient>
-                    <linearGradient id="nb-pink" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#ffc6ae"/><stop offset="1" stop-color="#e46476"/></linearGradient>
-                    <linearGradient id="nb-plum" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#907598"/><stop offset="1" stop-color="#463953"/></linearGradient>
-                    <linearGradient id="nb-wood" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#e9b872"/><stop offset="1" stop-color="#965327"/></linearGradient>
-                    <radialGradient id="nb-shadow"><stop stop-color="#002519" stop-opacity=".74"/><stop offset="1" stop-color="#002519" stop-opacity="0"/></radialGradient>
-                    <g id="nb-twig"><path d="M0 1C-21-24-4-45 7-51 16-29 19-17 0 1" fill="url(#nb-leaf)"/><path d="M-1 2Q3-11 6-41" fill="none" stroke="#498E3F" stroke-width="1.7" opacity=".7" stroke-linecap="round"/></g>
-                  </defs>
-                  <ellipse cx="90" cy="154" rx="86" ry="15" fill="url(#nb-shadow)"/>
-                  <g class="nb-drawing"></g>
-                </svg>
-              </div>
-              <div class="quiz-action">
-                <a id="home-quiz-link" href="quiz.html" aria-describedby="home-quiz-title"><span id="home-play-label">퀴즈 풀기</span><span aria-hidden="true">→</span></a>
-                <span class="quiz-rate">정답 <strong>+15P</strong><small>오답 −5P</small></span>
-              </div>
-              <div class="quiz-record" hidden></div>
-            </article>
-            <article id="pick-poll" class="discover-card mini-card">
-              <div class="mini-copy"><span class="discover-kind">건강 설문</span><span class="reward-text">첫 투표 +30P</span>
-                <h3>아침을 먹어야 체중 관리에 도움이 될까?</h3>
-                <a id="home-featured-debate" href="#health-survey/neulbom-debate-20261117-08">투표하기 <span aria-hidden="true">›</span></a>
-              </div>
-              <img src="assets/img/home-poll.svg" alt="" width="104" height="104" decoding="async">
-            </article>
-            <article id="pick-story" class="discover-card mini-card">
-              <div class="mini-copy"><span class="discover-kind">건강 이야기</span>
-                <h3>호두를 맛있게 즐기는 방법</h3>
-                <a class="home-feature-story" href="#health-story/post/B5Cz6sSHW7q"><span class="discover-action-label">이야기 읽기</span> <span aria-hidden="true">›</span></a>
-              </div>
-              <img alt="" width="104" height="104" decoding="async" loading="lazy">
-            </article>
+        <section class="goal-activity" aria-labelledby="activity-title">
+          <header><h2 id="activity-title">오늘의 활동</h2>
+            <button id="activity-today" type="button" aria-haspopup="dialog"><svg class="goal-coin" width="21" height="21" aria-hidden="true"><use href="#sg-coin" width="100%" height="100%"/></svg><span id="activity-sum">적립 내역</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          </header>
+          <div class="goal-rows">
+            <a class="mission mission-quiz" id="home-quiz-link" href="quiz.html?from=home">
+              <svg class="goal-quiz" width="46" height="46" aria-hidden="true"><use href="#sg-quiz" width="100%" height="100%"/></svg>
+              <span class="mission-text"><strong>건강퀴즈 · 정답 +15P</strong><span id="home-quiz-title">오늘의 건강퀴즈를 만나보세요</span></span>
+              <span class="mission-reward"><span id="home-play-label">풀기</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+            </a>
+            <a class="mission mission-vote" id="home-featured-debate" href="#health-survey/neulbom-debate-20261117-08">
+              <svg class="goal-vote" width="41" height="41" aria-hidden="true"><use href="#sg-vote" width="100%" height="100%"/></svg>
+              <span class="mission-text"><strong>건강 설문</strong><small id="goal-poll-title">오늘의 설문에 참여해 보세요</small></span>
+              <span class="mission-reward">+30P</span>
+            </a>
+            <button class="mission mission-talk" id="goal-comment" type="button">
+              <svg class="goal-talk" width="41" height="41" aria-hidden="true"><use href="#sg-talk" width="100%" height="100%"/></svg>
+              <span class="mission-text"><strong>댓글 남기기</strong><small>게시글마다 내 첫 댓글에 적립</small></span>
+              <span class="mission-reward">+30P</span>
+            </button>
+            <button class="mission mission-post" id="goal-write" type="button">
+              <svg class="goal-post" width="41" height="41" aria-hidden="true"><use href="#sg-post" width="100%" height="100%"/></svg>
+              <span class="mission-text"><strong>내 경험 쓰기</strong><small>50자 이상 쓰면 100P</small></span>
+              <span class="mission-reward">최대 100P</span>
+            </button>
+            <button class="mission mission-share" id="rewarded-kakao-share" hidden disabled type="button">
+              <svg class="goal-share" width="41" height="41" aria-hidden="true"><use href="#sg-share" width="100%" height="100%"/></svg>
+              <span class="mission-text"><strong>카카오톡 공유</strong><small>처음 공유하는 채팅방에 보내기</small></span>
+              <span class="mission-reward">+500P</span>
+            </button>
+            <p id="kakao-share-status" role="status" hidden></p>
+            <button class="mission mission-visit" id="goal-visit" type="button">
+              <svg class="goal-visit" width="41" height="41" aria-hidden="true"><use href="#sg-visit" width="100%" height="100%"/></svg>
+              <span class="mission-text"><strong>오늘 출석</strong><small id="home-attendance">하루 한 번 자동 적립</small></span>
+              <span class="mission-reward">+100P</span>
+            </button>
           </div>
+          <button type="button" id="home-vote">건강 설문 전체 보기 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
         </section>
+        <section class="goal-reading" aria-labelledby="discover-title">
+          <header><h2 id="discover-title">오늘의 건강 이야기</h2><time id="discover-date"></time></header>
+          <article id="pick-story" class="discover-card mini-card">
+            <div class="mini-copy"><h3>호두를 맛있게 즐기는 방법</h3>
+              <a class="home-feature-story" href="#health-story/post/B5Cz6sSHW7q"><span class="discover-action-label">이야기 읽기</span> <span aria-hidden="true">›</span></a>
+            </div>
+            <img alt="" width="104" height="104" decoding="async" loading="lazy">
+          </article>
+        </section>
+        <nav class="goal-nav" aria-label="늘봄 메뉴">
+          <button id="goal-top" aria-current="page" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>홈</button>
+          <a href="quiz.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9.5 9a2.6 2.6 0 1 1 4 2.3Q12 12 12 14M12 17h.01"/></svg>건강퀴즈</a>
+          <button id="habit-salon-enter-btn" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.5c0 4.1-3.6 7.5-8.7 7.5H9l-5 3 1.5-5C3.6 14.5 3 13 3 10.5 3 6.3 6.7 3 11.5 3s8.5 3.3 8.5 7.5ZM8 11h.01M12 11h.01M16 11h.01"/></svg>커뮤니티</button>
+          <button id="health-story-enter-btn" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5Q7 3 12 6q5-3 9.5-1v14q-5-2-9.5 1-5-3-9.5-1ZM12 6v14"/></svg>건강 이야기</button>
+          <a id="home-mall" href="mall.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 11q0 2-2 2H5q-2 0-2-2ZM8 10V7q0-4 4-4t4 4v3"/></svg>늘봄몰</a>
+        </nav>
+        <dialog id="goal-dialog" class="goal-dialog" aria-labelledby="goal-dialog-title">
+          <form method="dialog"><h2 id="goal-dialog-title">목표 상품 변경</h2><button type="submit" aria-label="닫기" autofocus><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
+          <div id="goal-options"></div>
+        </dialog>
+        <dialog id="activity-dialog" class="goal-dialog" aria-labelledby="activity-dialog-title">
+          <form method="dialog"><h2 id="activity-dialog-title">오늘의 포인트</h2><button type="submit" aria-label="닫기" autofocus><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
+          <div id="activity-details"></div>
+          <p id="home-conversion-rule">1P = 1원 · 5,000P부터 전환</p>
+          <button id="activity-guide" class="activity-action" type="button">적립 기준 보기</button>
+        </dialog>
+        <div class="goal-toast" role="status" hidden></div>
 
         <section class="home-tools" aria-labelledby="home-tools-title">
           <h2 id="home-tools-title">포인트 혜택</h2>
@@ -2485,7 +2567,7 @@
                   <dd>최대 100P</dd>
                 </div>
                 <div>
-                  <dt>댓글 작성<small>댓글을 등록하면 적립</small></dt>
+                  <dt>댓글 작성<small>게시글마다 내 첫 댓글 1회 적립</small></dt>
                   <dd>30P</dd>
                 </div>
                 <div><dt>건강 설문<small>안건마다 첫 투표 1회</small></dt><dd>30P</dd></div>
@@ -2503,10 +2585,7 @@
               <section class="coupon-requests" data-coupon-requests aria-label="쿠폰 신청서" hidden></section>
             </div>
           </details>
-          <button type="button" class="home-share" id="rewarded-kakao-share" hidden disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span>카톡 공유하고 <strong>500P</strong> 받기</span>
-          </button>
-          <p id="kakao-share-status" class="home-conversion-rule" role="status" hidden></p>
+
         </section>
         <aside id="install-banner" class="install-banner" hidden style="display:none" aria-label="늘봄 앱 설치 안내">
           <div class="install-banner-inner">
@@ -2851,6 +2930,7 @@
     console.log('Firebase 앱 초기화 중...');
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
     installCommunityActions(window, { db, doc, runTransaction, serverTimestamp });
     installCommunityPollStore(window, { db, doc, getDoc, runTransaction, serverTimestamp });
     installHealthStoryComments(window, { db, collection, doc, getDocs, query, where, runTransaction, serverTimestamp });
@@ -3016,6 +3096,7 @@
 
     // The server verifies rewards and holds the transferable balance.
     installPointPersistence(window);
+    window.NeulbomActivity?.listen({db, collection, query, where, orderBy, onSnapshot});
     installKakaoShare(window, { db, doc, runTransaction, getDocFromServer, onSnapshot });
     window.getUserPoints = async function() {
       return window.pointsManager.getPoints();
@@ -5506,10 +5587,10 @@
   <script src="js/health-story-comments.js?v=20261106-feed1"></script>
   <script src="js/health-stories.js?v=20261106-feed1"></script>
   <script src="js/home-quiz.js?v=20261210-discovery"></script>
-  <script src="js/quiz-art.js?v=quiz-art-1"></script>
-  <script src="js/home-dashboard.js?v=20261221-wallet1"></script>
-  <script src="js/home.js?v=20261204-dashboard"></script>
+  <script src="js/home-goals.js?v=20261221-goals1"></script>
+  <script src="js/home-dashboard.js?v=20261221-goals1"></script>
+  <script src="js/home.js?v=20261221-goals1"></script>
   <script src="js/community-polls.js?v=20261218-social1"></script>
-  <script src="js/community.js?v=20261218-social1"></script>
+  <script src="js/community.js?v=20261221-goals1"></script>
 </body>
 </html>

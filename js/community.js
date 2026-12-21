@@ -927,6 +927,18 @@
     };
     byId('habit-salon-enter-btn').onclick=()=>openHomeRoute('community');
     byId('home-vote').onclick=()=>openHomeRoute('survey');
+    byId('goal-comment').onclick=()=>openHomeRoute('community');
+    byId('goal-write').onclick=()=>{
+      openHomeRoute('community');
+      write('talk');
+    };
+    for (const [id, view] of [['goal-bell','notice'],['goal-profile','activity']]) {
+      byId(id).onclick=event=>{
+        if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+        event.preventDefault();
+        openHomeRoute(view);
+      };
+    }
     byId('home-featured-debate').onclick=event=>{
       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
       event.preventDefault();openHomeRoute('survey',{pollId:event.currentTarget.hash.split('/')[1]});
