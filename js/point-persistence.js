@@ -109,7 +109,16 @@ export function installPointPersistence(target) {
     form.submit();
     form.remove();
   }
-  target.pointsPersistence={flush,coupon,start,snapshot:()=>state};
+  async function foodGame({mode,token,answer}){
+    if(manager.readQueue().length&&!await flush())throw Error('sync');
+    return lock('nb-wallet-sync',async()=>{
+      const result=await call('foodGame',{mode,token,answer});
+      if(!result.game)throw Error('sync');
+      await apply(result);
+      return result.game;
+    });
+  }
+  target.pointsPersistence={flush,coupon,start,foodGame,snapshot:()=>state};
   void flush();
   return target.pointsPersistence;
 }

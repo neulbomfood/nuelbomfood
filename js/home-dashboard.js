@@ -28,7 +28,7 @@
   const categories = new Map([
     ['visit','출석'], ['quiz','건강퀴즈'], ['community_poll','건강 설문'], ['comment','댓글'],
     ['post','글쓰기'], ['share','카카오톡 공유'], ['video','영상'], ['question_answer','질문 답변'],
-    ['habit_salon','커뮤니티']
+    ['habit_salon','커뮤니티'], ['food_game','푸드 게임']
   ]);
   let dbApi, listeningDay, stop, midnightTimer;
   let voted = new Set();

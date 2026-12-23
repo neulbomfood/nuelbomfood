@@ -75,6 +75,9 @@ button:focus-visible, #question:focus-visible { outline: 3px solid #86a647; outl
 #nb-quiz-play .nb-stats b{color:var(--nb-ink);display:inline-block;font-size:16px;font-weight:810;letter-spacing:-.02em;padding-right:1px}
 #nb-quiz-play .nb-fire{transform-origin:50% 90%;scale:var(--fire,1);transition:scale .32s}
 #nb-quiz-play .nb-main{position:relative;padding:0 var(--nb-space) calc(20px + env(safe-area-inset-bottom));display:block}
+#nb-quiz-play .nb-food-link{display:flex;align-items:center;gap:8px;padding:6px 14px;min-height:44px;margin:0 0 10px;background:#fff2d0;border-radius:15px;color:#60370e;font-size:14px;font-weight:800;text-decoration:none}
+#nb-quiz-play .nb-food-link img{object-fit:contain}
+#nb-quiz-play .nb-food-link span{margin-left:auto;color:#88420b;font-size:13px}
 #nb-quiz-play .nb-hero{position:relative;isolation:isolate;overflow:hidden;
   border-radius:22px;display:flex;align-items:center;min-height:178px;min-height:clamp(160px,45cqi,202px);
   color:#f7fff4;box-shadow:0 3px 8px #124b2d18;

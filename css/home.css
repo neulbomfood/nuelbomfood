@@ -81,6 +81,11 @@ body.neulbom-home.home-active .home-container {
 .mission-quiz .mission-text strong { color:#6644c7; font-size:13px; }
 #home-quiz-title { font-size:15px; font-weight:700; line-height:1.4; }
 .mission-quiz .mission-reward { background:#714eda; color:white; }
+.goal-rows .mission-food { color:#573710; background:linear-gradient(110deg,#fff2d0,#fff9e9); border-radius:18px; padding:10px 13px 10px 11px; margin-bottom:3px; }
+.mission.mission-food::before { display:none; }
+.mission-food img { object-fit:contain;filter:drop-shadow(0 3px 2px #a8611233); }
+.mission-food .mission-text small { color:#6f5028;word-break:keep-all; }
+.mission-food .mission-reward { color:#fff; background:#9e500c; }
 #home-vote { min-height:42px; width:100%; font-size:13px; color:#416158; font-weight:600; background:#f5f8f7; border-radius:12px; margin-top:8px; }
 #discover-date, #kakao-share-status, #wallet-settlement-notice { font-size:13px; color:var(--sub); }
 #kakao-share-status, #wallet-settlement-notice { padding:8px; }

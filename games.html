@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8f4e9">
+<title>푸드 게임 · 늘봄 건강퀴즈</title>
+<link rel="preload" as="image" href="assets/food-game/garden.webp">
+<link rel="stylesheet" href="css/food-game.css?v=1">
+</head>
+<body>
+<header class="arcbar"><a href="index.html" aria-label="홈으로 돌아가기"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5 8 12 15 19"/></svg>홈</a><a href="quiz.html">건강퀴즈</a><strong class="quiz-balance"><span id="points">0</span>P</strong></header>
+<main id="orchard">
+<div class="toy" aria-label="늘봄 푸드 게임">
+ <div class="stage" inert>
+  <img class="backdrop" src="assets/food-game/garden.webp" alt="">
+  <div class="hud"><div class="stat" aria-label="이번 문제 정답 포인트"><div class="scorepic star"></div><span class="score"></span></div><div class="stat streak"><div class="scorepic flame"></div><b class="run">0</b>연속</div></div>
+  <button type="button" class="cursor-interaction round" aria-label="효과음 켜기" aria-pressed="false"></button>
+  <div class="ask"><h2></h2><div class="basis"></div><span class="smallprint"></span></div>
+  <div class="arena"></div>
+  <div class="bubblehost"><div class="bud"><img alt="" src="assets/food-game/bud.webp"></div><div class="speech" role="status" aria-live="polite"></div><button type="button" class="action cursor-interaction"></button></div>
+  <nav class="dock" aria-label="게임 고르기">
+   <a href="games.html?mode=duel"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M22 4h4v32h-4zM8 10h32v4H8zM15 34h18v5H15z" fill="#fc4" stroke="#82401a" stroke-width="2"/><path d="m3 26 7-13 7 13m14 0 7-13 7 13" stroke="#fff6bf" stroke-width="2.4" fill="none"/><path d="M0 25h20c-1 11-19 11-20 0" fill="#71ffb8"/><path d="M28 25h20c-1 11-19 11-20 0" fill="#ffae47"/><circle cx="24" cy="10" r="6" fill="gold" stroke="#b14f00" stroke-width="2"/></svg>저울</a>
+   <a href="games.html?mode=sugar"><svg viewBox="0 0 54 47" aria-hidden="true"><path d="M3 9Q3 6 8 5L35 2L51 8L51 37L40 45L6 43Q2 43 2 38Z" fill="#a5bfc9" stroke="#7696a4"/><path d="M2 9Q2 6 6 7L35 9Q40 9 40 13V41Q40 45 36 44L6 42Q2 42 2 38Z" fill="#fffef7"/><path d="M3 8L13 2L44 3L51 8L39 13L8 11Z" fill="#f2fcff"/><path d="M39 13L51 8L50 37L39 44Z" fill="#bcdae1"/><path d="M7 14L36 15M7 16L7 36" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M12 30h2m6-6h2m4 11h2m-1-15h2m-21 16h1m9 2h2m6-7h1m-16-7h2m19 3h2" opacity=".58" stroke="#dddbc1" stroke-width="2" stroke-linecap="round"/></svg>각설탕</a>
+   <a href="games.html?mode=order"><img alt="" src="assets/food-game/trophy.webp">순위</a>
+   <a href="games.html?mode=estimate"><img alt="" src="assets/food-game/flask.webp">영양소</a>
+   <a href="games.html?mode=calorie"><img alt="" src="assets/food-game/scale.webp">100kcal</a>
+  </nav>
+  <div class="confetti" aria-hidden="true"></div>
+ </div>
+ <div class="veil" role="status"><div><img src="assets/food-game/bud.webp" alt=""><span>문제를 준비하고 있어요</span><button type="button" hidden>다시 시도</button></div></div>
+</div>
+</main>
+<footer class="arcfooter">
+ <div id="rule">정답을 맞히면 포인트가 쌓여요. 오답은 차감되지 않아요.</div>
+ <details><summary>게임 방법과 영양 정보 출처</summary>
+ <p>두 음식 중 표시된 성분이 더 많은 쪽을 고르면 10P, 네 가지 음식을 모두 순서대로 놓으면 25P를 받아요. 각설탕, 영양소 추측, 100kcal 담기는 정답마다 15P예요. 오답은 차감되지 않아요.</p>
+ <p>순위는 음식을 누르거나 끌어 놓으세요. 다시 누르면 선택이 취소돼요. 영양소 눈금은 위아래로 움직이고, 저울을 누르면 음식이 한 칸씩 늘어나요.</p>
+ <p>각설탕은 총당류를 4g씩 나눠 가장 가까운 정수로 반올림해요. 실제로 넣은 설탕의 양과 다를 수 있어요. 칼로리는 반올림 전 90~110kcal를 정답으로 인정해요.</p>
+ <p>식품 그림은 이해를 돕는 예시예요. 표시된 양은 게임 기준으로, 권장 섭취량과는 무관해요. 제품과 조리법에 따라 영양성분이 달라질 수 있어요.</p>
+ <p>자료는 <a href="https://various.foodsafetykorea.go.kr/nutrient/general/food/firstList.do" target="_blank" rel="noopener noreferrer">식품의약품안전처 식품영양성분 데이터베이스</a>의 식약처·국립식량과학원·국립수산과학원 제공 자료를 사용했어요. 2026년 12월 22일 조회 기준이에요.</p>
+ </details>
+</footer>
+<script src="script.js?v=20261221-wallet1"></script>
+<script type="module" src="js/food-game.js?v=1"></script>
+</body></html>
