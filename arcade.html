@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f8f5">
+  <title>건강오락실 · 늘봄 건강퀴즈</title>
+  <link rel="stylesheet" href="css/arcade.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" aria-label="홈으로 돌아가기"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>홈</a>
+    <h1>건강오락실</h1>
+  </header>
+  <main>
+    <a class="quiz" href="quiz.html">
+      <strong>건강퀴즈</strong>
+      <span class="rules">정답 <b>+15P</b> · 오답 −5P</span>
+      <span class="play">퀴즈 풀기</span>
+      <img src="assets/food-game/bud.webp" alt="">
+      <span class="bubble" aria-hidden="true">Q</span>
+    </a>
+
+    <section aria-labelledby="food-title">
+      <div class="section-heading">
+        <h2 id="food-title">푸드 게임 <span>5종</span></h2>
+        <span>정답마다 적립 · 오답 차감 없음</span>
+      </div>
+      <div class="games">
+        <a href="games.html?mode=duel">
+          <span class="art balance" aria-hidden="true">
+            <svg viewBox="0 0 64 60" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <defs>
+                <linearGradient id="gold"><stop stop-color="#c26c05"/><stop offset=".4" stop-color="#ffec79"/><stop offset=".7" stop-color="#ffc22c"/><stop offset="1" stop-color="#c77913"/></linearGradient>
+                <linearGradient id="jade" x2="0" y2="1"><stop stop-color="#78ffc1"/><stop offset="1" stop-color="#007560"/></linearGradient>
+                <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#ffe777"/><stop offset="1" stop-color="#ec6800"/></linearGradient>
+              </defs>
+              <path d="M29 8h6v39l9 4v4H20v-4l9-4z" fill="url(#gold)" stroke="#b3670e"/>
+              <g transform="rotate(-9 32 17)">
+                <path d="M12 17h40" stroke="#b3670e" stroke-width="7"/>
+                <path d="M12 16h40" stroke="#ffce31" stroke-width="5"/>
+                <path d="M12 15h40" stroke="#fff198" stroke-width="2"/>
+              </g>
+              <path d="M2 39 12 20l10 19m20-6 10-19 10 19" stroke="#c68b31" stroke-width="2.5"/>
+              <path d="M1 38h22c-1 13-21 13-22 0Z" fill="url(#jade)" stroke="#168975"/>
+              <path d="M41 32h22c-1 13-21 13-22 0Z" fill="url(#amber)" stroke="#d6770e"/>
+              <circle cx="32" cy="17" r="7" fill="url(#gold)" stroke="#bd6707"/>
+              <circle cx="32" cy="17" r="4" fill="url(#jade)"/>
+            </svg>
+          </span>
+          <span><strong>저울 대결</strong><small>두 음식의 영양성분 비교</small></span>
+          <b>+10P</b>
+        </a>
+        <a href="games.html?mode=sugar">
+          <span class="art sugar" aria-hidden="true">
+            <svg viewBox="0 0 64 60" stroke-linejoin="round">
+              <defs><g id="cube">
+                <path d="M2 6 11 1l18 3v17l-10 6-17-3Z" fill="#ecf8ff" stroke="#8fb9d4"/>
+                <path d="M2 6l17 3v18L2 24Z" fill="#fffefa"/>
+                <path d="M19 9l10-5v17l-10 6Z" fill="#b4d9ee"/>
+                <path d="M4 7 17 9M4 9v12" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M5 14h2m4-2h2m1 10h2m-8-2h1m4-3h2" stroke="#e1e0d4" stroke-width="1.7"/>
+              </g></defs>
+              <use href="#cube" x="30" y="21"/>
+              <use href="#cube" x="7" y="29"/>
+              <use href="#cube" x="16" y="4"/>
+            </svg>
+          </span>
+          <span><strong>각설탕 쌓기</strong><small>이 음료는 각설탕 몇 개?</small></span>
+          <b>+15P</b>
+        </a>
+        <a href="games.html?mode=order">
+          <span class="art podium"><img src="assets/food-game/trophy.webp" alt=""></span>
+          <span><strong>순위 맞히기</strong><small>함량이 높은 순서로 놓기</small></span>
+          <b>+25P</b>
+        </a>
+        <a href="games.html?mode=estimate">
+          <span class="art measure"><img src="assets/food-game/flask.webp" alt=""></span>
+          <span><strong>영양소 추측</strong><small>눈금으로 함량 맞히기</small></span>
+          <b>+15P</b>
+        </a>
+        <a href="games.html?mode=calorie">
+          <span class="art scale"><img src="assets/food-game/scale.webp" alt=""></span>
+          <span><strong>100kcal 담기</strong><small>저울을 눌러 양 맞히기</small></span>
+          <b>+15P</b>
+        </a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
